@@ -3,12 +3,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Path, Request, status
+from collections.abc import Callable
+
+from fastapi import Depends, Header, HTTPException, Path, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from vetorml.db import get_session
+from vetorml.db import bind_scope, get_session
 from vetorml.models import ApiClient
 from vetorml.security import TOKEN_PREFIX, hash_token
 
@@ -24,6 +26,25 @@ class Principal:
     client_name: str
     application: str
     tenants: frozenset[str]
+    permissions: frozenset[str] = frozenset()
+
+
+PERMISSIONS = ("knowledge:read", "knowledge:write", "knowledge:manage", "knowledge:search")
+
+
+@dataclass(frozen=True, slots=True)
+class Scope:
+    """Credencial autenticada + tenant autorizado para esta requisição."""
+
+    principal: Principal
+    tenant_id: str
+
+    @property
+    def application(self) -> str:
+        return self.principal.application
+
+    def can(self, permission: str) -> bool:
+        return permission in self.principal.permissions
 
 
 def _unauthorized() -> HTTPException:
@@ -56,6 +77,7 @@ def get_principal(
         client_name=client.name,
         application=client.application_slug,
         tenants=frozenset(grant.tenant_id for grant in client.tenants),
+        permissions=frozenset(client.permissions or ()),
     )
     request.state.client_name = principal.client_name
     return principal
@@ -70,3 +92,29 @@ def require_scope(
     if application != principal.application or tenant_id not in principal.tenants:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Escopo fora da concessão desta credencial.")
     return principal
+
+
+def require_permission(permission: str) -> Callable[..., Scope]:
+    """Dependência das rotas /v1/knowledge: exige a permissão e um tenant concedido (cabeçalho X-Tenant-ID).
+
+    Também fixa o escopo na sessão do banco, ativando o Row-Level Security como segunda barreira.
+    """
+
+    def dependency(
+        request: Request,
+        principal: Annotated[Principal, Depends(get_principal)],
+        session: Annotated[Session, Depends(get_session)],
+        x_tenant_id: Annotated[str, Header(pattern=TENANT_PATTERN, description="Tenant em nome do qual a chamada é feita.")],
+    ) -> Scope:
+        if x_tenant_id not in principal.tenants:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Tenant fora da concessão desta credencial.")
+        if permission not in principal.permissions:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"Permissão necessária: {permission}.")
+        from vetorml.ratelimit import enforce  # import local evita ciclo
+
+        enforce(principal.client_id, permission)
+        bind_scope(session, principal.application, x_tenant_id)
+        request.state.tenant_id = x_tenant_id
+        return Scope(principal=principal, tenant_id=x_tenant_id)
+
+    return dependency

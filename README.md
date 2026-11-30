@@ -4,13 +4,25 @@ Serviço interno de inteligência compartilhada da ABrasilSistemas (FastAPI + Po
 Primeiro consumidor: VetorLeads. Sem porta publicada e sem rota no proxy: só é alcançável pela rede
 `infra-abrasil-network`, em `http://vetorml-api:8000`.
 
-Relatório da fundação, topologia, operação e reversão: [`docs/VETORML-01.md`](docs/VETORML-01.md).
-Contrato: [`docs/openapi.json`](docs/openapi.json).
+- Fundação (topologia, credenciais, operação, reversão): [`docs/VETORML-01.md`](docs/VETORML-01.md).
+- Base de conhecimento e busca semântica (ingestão, embeddings, busca híbrida, segurança): [`docs/VETORML-02.md`](docs/VETORML-02.md).
+- Contrato: [`docs/openapi.json`](docs/openapi.json).
+
+Serviços (projeto Compose `vetorml`): `db` (PostgreSQL 17 + pgvector 0.8.0), `api` (FastAPI), `worker` (fila de
+ingestão no próprio PostgreSQL) e `migrate` (perfil `tools`: Alembic + CLI de administração).
 
 ```sh
 cd /opt/infra-abrasil/gateway/vetorml
-./scripts/test.sh                                   # suíte em PostgreSQL+pgvector descartável
-docker compose --env-file .env ps                   # estado
-docker compose --env-file .env run --rm migrate     # alembic upgrade head
-docker compose --env-file .env run --rm -T migrate python -m vetorml.cli list-clients
+C="docker compose --env-file .env"
+./scripts/test.sh                                   # suíte em PostgreSQL+pgvector descartável (com o modelo real)
+$C ps                                               # estado
+$C run --rm migrate                                 # alembic upgrade head
+$C run --rm -T migrate python -m vetorml.cli list-clients
+$C run --rm -T migrate python -m vetorml.cli list-bases
+$C run --rm -T migrate python -m vetorml.cli queue-status
+./scripts/backup.sh && ./scripts/restore-test.sh    # backup + restauração em banco descartável
 ```
+
+Modelo de embeddings: `intfloat/multilingual-e5-small` (MIT), ONNX int8, revisão `614241f6`, 384 dimensões,
+embutido na imagem e verificado por SHA-256. Avaliação e justificativa em `docs/VETORML-02.md`;
+avaliação reproduzível em `eval/` (corpus e perguntas fictícios).

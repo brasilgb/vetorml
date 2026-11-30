@@ -1,257 +1,1753 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "VetorML",
-    "description": "API privada de inteligência compartilhada da ABrasilSistemas.",
-    "version": "0.1.0"
-  },
-  "paths": {
-    "/health": {
-      "get": {
-        "tags": [
-          "health"
-        ],
-        "summary": "Health",
-        "description": "Verifica só o processo; não toca no banco.",
-        "operationId": "health_health_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthOut"
-                }
-              }
-            }
-          }
+ "openapi": "3.1.0",
+ "info": {
+  "title": "VetorML",
+  "description": "API privada de inteligência compartilhada da ABrasilSistemas.",
+  "version": "0.2.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "tags": [
+     "health"
+    ],
+    "summary": "Health",
+    "description": "Verifica só o processo; não toca no banco.",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HealthOut"
         }
+       }
       }
-    },
-    "/ready": {
-      "get": {
-        "tags": [
-          "health"
-        ],
-        "summary": "Ready",
-        "description": "Valida a conexão com a credencial da API, uma distância vetorial real e a revisão do schema.",
-        "operationId": "ready_ready_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReadyOut"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Banco indisponível ou pgvector inoperante.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReadyOut"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/applications/{application}/tenants/{tenant_id}/scope": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Check Scope",
-        "description": "Confirma que a credencial pode operar no escopo aplicação/tenant pedido.",
-        "operationId": "check_scope_v1_applications__application__tenants__tenant_id__scope_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "application",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
-              "title": "Application"
-            }
-          },
-          {
-            "name": "tenant_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
-              "title": "Tenant Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScopeOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Credencial ausente ou inválida."
-          },
-          "403": {
-            "description": "Aplicação ou tenant fora da concessão da credencial."
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
+     }
     }
+   }
   },
-  "components": {
-    "schemas": {
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
-      "HealthOut": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "title": "Status"
-          }
-        },
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "HealthOut"
-      },
-      "ReadyOut": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "title": "Status"
-          },
-          "schema_revision": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Schema Revision"
-          }
-        },
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "ReadyOut"
-      },
-      "ScopeOut": {
-        "properties": {
-          "allowed": {
-            "type": "boolean",
-            "title": "Allowed"
-          },
-          "client": {
-            "type": "string",
-            "title": "Client"
-          },
-          "application": {
-            "type": "string",
-            "title": "Application"
-          },
-          "tenant_id": {
-            "type": "string",
-            "title": "Tenant Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "allowed",
-          "client",
-          "application",
-          "tenant_id"
-        ],
-        "title": "ScopeOut"
-      },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
+  "/ready": {
+   "get": {
+    "tags": [
+     "health"
+    ],
+    "summary": "Ready",
+    "description": "Valida a conexão com a credencial da API, uma distância vetorial real e a revisão do schema.",
+    "operationId": "ready_ready_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadyOut"
+        }
+       }
       }
-    },
-    "securitySchemes": {
-      "HTTPBearer": {
-        "type": "http",
-        "scheme": "bearer"
+     },
+     "503": {
+      "description": "Banco indisponível ou pgvector inoperante.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadyOut"
+        }
+       }
       }
+     }
     }
+   }
+  },
+  "/v1/applications/{application}/tenants/{tenant_id}/scope": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Check Scope",
+    "description": "Confirma que a credencial pode operar no escopo aplicação/tenant pedido.",
+    "operationId": "check_scope_v1_applications__application__tenants__tenant_id__scope_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "application",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+       "title": "Application"
+      }
+     },
+     {
+      "name": "tenant_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "title": "Tenant Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScopeOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Aplicação ou tenant fora da concessão da credencial."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/knowledge/bases": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Create Base",
+    "description": "Cria base privada do tenant ou da aplicação. Bases globais só pela CLI de administração.",
+    "operationId": "create_base_v1_knowledge_bases_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BaseIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "409": {
+      "description": "Slug já existe."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "List Bases",
+    "description": "Bases legíveis (do tenant e concedidas) e as que a credencial administra.",
+    "operationId": "list_bases_v1_knowledge_bases_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BaseOut"
+         },
+         "title": "Response List Bases V1 Knowledge Bases Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/knowledge/documents": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Upload Document",
+    "description": "Recebe e valida o documento; o processamento (extração, fragmentos, embeddings) é assíncrono no worker.",
+    "operationId": "upload_document_v1_knowledge_documents_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_document_v1_knowledge_documents_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentAccepted"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "200": {
+      "description": "Duplicado: nada reprocessado.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentAccepted"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Arquivo acima do limite."
+     },
+     "422": {
+      "description": "Arquivo inválido."
+     }
+    }
+   }
+  },
+  "/v1/knowledge/documents/{document_id}": {
+   "get": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Get Document",
+    "operationId": "get_document_v1_knowledge_documents__document_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Delete Document",
+    "description": "Exclusão lógica imediata (sai da busca na hora); os fragmentos são removidos pelo worker.",
+    "operationId": "delete_document_v1_knowledge_documents__document_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentAccepted"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/knowledge/documents/{document_id}/reindex": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Reindex Document",
+    "description": "Reprocessa a versão atual com o modelo ativo. Idempotente: devolve o trabalho pendente, se houver.",
+    "operationId": "reindex_document_v1_knowledge_documents__document_id__reindex_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/knowledge/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Get Job",
+    "operationId": "get_job_v1_knowledge_jobs__job_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Job Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/knowledge/search": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Search Knowledge",
+    "description": "Busca híbrida nas bases do tenant e nas concedidas. Sem evidência suficiente: no_evidence=true.",
+    "operationId": "search_knowledge_v1_knowledge_search_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SearchIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "503": {
+      "description": "Modelo indisponível."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
+ },
+ "components": {
+  "schemas": {
+   "BaseIn": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "tenant",
+       "application"
+      ],
+      "title": "Scope",
+      "description": "tenant: privada do tenant (knowledge:manage). application: da aplicação.",
+      "default": "tenant"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "name"
+    ],
+    "title": "BaseIn"
+   },
+   "BaseOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "scope": {
+      "type": "string",
+      "title": "Scope"
+     },
+     "application": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application"
+     },
+     "tenant_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tenant Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "readable": {
+      "type": "boolean",
+      "title": "Readable"
+     },
+     "writable": {
+      "type": "boolean",
+      "title": "Writable"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "scope",
+     "application",
+     "tenant_id",
+     "slug",
+     "name",
+     "description",
+     "active",
+     "readable",
+     "writable",
+     "created_at"
+    ],
+    "title": "BaseOut"
+   },
+   "Body_upload_document_v1_knowledge_documents_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File",
+      "description": "TXT, Markdown, PDF com texto, HTML, DOCX ou JSON."
+     },
+     "knowledge_base_id": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Knowledge Base Id"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[\\w.:/@#-]{1,200}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[\\w.:-]{1,100}$",
+      "title": "Source",
+      "default": "upload"
+     },
+     "source_uri": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Uri"
+     },
+     "format": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Format"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 8192
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata",
+      "description": "Objeto JSON (até 8 KB)."
+     }
+    },
+    "type": "object",
+    "required": [
+     "file",
+     "knowledge_base_id"
+    ],
+    "title": "Body_upload_document_v1_knowledge_documents_post"
+   },
+   "DocumentAccepted": {
+    "properties": {
+     "document": {
+      "$ref": "#/components/schemas/DocumentOut"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/JobOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "deduplicated": {
+      "type": "boolean",
+      "title": "Deduplicated",
+      "description": "true: conteúdo idêntico à versão atual; nada foi reprocessado."
+     }
+    },
+    "type": "object",
+    "required": [
+     "document",
+     "job",
+     "deduplicated"
+    ],
+    "title": "DocumentAccepted"
+   },
+   "DocumentOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "knowledge_base_id": {
+      "type": "integer",
+      "title": "Knowledge Base Id"
+     },
+     "knowledge_base_scope": {
+      "type": "string",
+      "title": "Knowledge Base Scope"
+     },
+     "application": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application"
+     },
+     "tenant_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tenant Id"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "source_uri": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Uri"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "current_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Version"
+     },
+     "latest_version": {
+      "type": "integer",
+      "title": "Latest Version"
+     },
+     "checksum": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checksum"
+     },
+     "metadata": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Metadata"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "deleted_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deleted At"
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/VersionOut"
+      },
+      "type": "array",
+      "title": "Versions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "knowledge_base_id",
+     "knowledge_base_scope",
+     "application",
+     "tenant_id",
+     "external_id",
+     "title",
+     "source",
+     "source_uri",
+     "status",
+     "current_version",
+     "latest_version",
+     "checksum",
+     "metadata",
+     "created_at",
+     "updated_at",
+     "deleted_at",
+     "versions"
+    ],
+    "title": "DocumentOut"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HealthOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "HealthOut"
+   },
+   "JobOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "document_id": {
+      "type": "integer",
+      "title": "Document Id"
+     },
+     "document_version_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Version Id"
+     },
+     "attempts": {
+      "type": "integer",
+      "title": "Attempts"
+     },
+     "max_attempts": {
+      "type": "integer",
+      "title": "Max Attempts"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "document_id",
+     "document_version_id",
+     "attempts",
+     "max_attempts",
+     "last_error",
+     "result",
+     "created_at",
+     "started_at",
+     "finished_at"
+    ],
+    "title": "JobOut"
+   },
+   "ModelOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "revision": {
+      "type": "string",
+      "title": "Revision"
+     },
+     "dimension": {
+      "type": "integer",
+      "title": "Dimension"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "revision",
+     "dimension"
+    ],
+    "title": "ModelOut"
+   },
+   "ReadyOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "schema_revision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Schema Revision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "ReadyOut"
+   },
+   "ResultOut": {
+    "properties": {
+     "chunk_id": {
+      "type": "integer",
+      "title": "Chunk Id"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "knowledge_base_id": {
+      "type": "integer",
+      "title": "Knowledge Base Id"
+     },
+     "knowledge_base_slug": {
+      "type": "string",
+      "title": "Knowledge Base Slug"
+     },
+     "knowledge_base_scope": {
+      "type": "string",
+      "title": "Knowledge Base Scope"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceOut"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Relevância combinada (RRF). Serve para ordenar, não é probabilidade."
+     },
+     "vector_similarity": {
+      "type": "number",
+      "title": "Vector Similarity",
+      "description": "Similaridade de cosseno com a pergunta (-1 a 1). Não é probabilidade."
+     },
+     "text_rank": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text Rank"
+     },
+     "lexical_coverage": {
+      "type": "number",
+      "title": "Lexical Coverage",
+      "description": "Fração dos termos da pergunta presentes no fragmento."
+     },
+     "evidence": {
+      "type": "boolean",
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chunk_id",
+     "content",
+     "knowledge_base_id",
+     "knowledge_base_slug",
+     "knowledge_base_scope",
+     "source",
+     "score",
+     "vector_similarity",
+     "text_rank",
+     "lexical_coverage",
+     "evidence"
+    ],
+    "title": "ResultOut"
+   },
+   "ScopeOut": {
+    "properties": {
+     "allowed": {
+      "type": "boolean",
+      "title": "Allowed"
+     },
+     "client": {
+      "type": "string",
+      "title": "Client"
+     },
+     "application": {
+      "type": "string",
+      "title": "Application"
+     },
+     "tenant_id": {
+      "type": "string",
+      "title": "Tenant Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "allowed",
+     "client",
+     "application",
+     "tenant_id"
+    ],
+    "title": "ScopeOut"
+   },
+   "SearchIn": {
+    "properties": {
+     "query": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 2,
+      "title": "Query"
+     },
+     "knowledge_base_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Knowledge Base Ids"
+     },
+     "top_k": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Top K",
+      "default": 5
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "hybrid",
+       "vector",
+       "text"
+      ],
+      "title": "Mode",
+      "default": "hybrid"
+     },
+     "include_below_threshold": {
+      "type": "boolean",
+      "title": "Include Below Threshold",
+      "description": "Inclui fragmentos abaixo do limiar de evidência (marcados com evidence=false).",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "query"
+    ],
+    "title": "SearchIn"
+   },
+   "SearchOut": {
+    "properties": {
+     "no_evidence": {
+      "type": "boolean",
+      "title": "No Evidence",
+      "description": "true: nenhum fragmento atingiu o limiar de evidência."
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/ResultOut"
+      },
+      "type": "array",
+      "title": "Results"
+     },
+     "mode": {
+      "type": "string",
+      "title": "Mode"
+     },
+     "knowledge_base_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Knowledge Base Ids"
+     },
+     "candidates": {
+      "type": "integer",
+      "title": "Candidates"
+     },
+     "model": {
+      "$ref": "#/components/schemas/ModelOut"
+     },
+     "timings_ms": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Timings Ms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "no_evidence",
+     "message",
+     "results",
+     "mode",
+     "knowledge_base_ids",
+     "candidates",
+     "model",
+     "timings_ms"
+    ],
+    "title": "SearchOut"
+   },
+   "SourceOut": {
+    "properties": {
+     "document_id": {
+      "type": "integer",
+      "title": "Document Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "source_uri": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Uri"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "section": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     }
+    },
+    "type": "object",
+    "required": [
+     "document_id",
+     "title",
+     "external_id",
+     "source",
+     "source_uri",
+     "version",
+     "section",
+     "page"
+    ],
+    "title": "SourceOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VersionOut": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "checksum": {
+      "type": "string",
+      "title": "Checksum"
+     },
+     "format": {
+      "type": "string",
+      "title": "Format"
+     },
+     "filename": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Filename"
+     },
+     "size_bytes": {
+      "type": "integer",
+      "title": "Size Bytes"
+     },
+     "extracted_chars": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extracted Chars"
+     },
+     "chunk_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chunk Count"
+     },
+     "embedding_model_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Embedding Model Id"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "processed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Processed At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "status",
+     "checksum",
+     "format",
+     "filename",
+     "size_bytes",
+     "extracted_chars",
+     "chunk_count",
+     "embedding_model_id",
+     "error",
+     "created_at",
+     "processed_at"
+    ],
+    "title": "VersionOut"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
 }

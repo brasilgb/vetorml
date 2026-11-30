@@ -15,7 +15,7 @@ def test_health_ok(client: TestClient) -> None:
 def test_ready_checks_db_and_pgvector(client: TestClient) -> None:
     r = client.get("/ready")
     assert r.status_code == 200
-    assert r.json() == {"status": "ready", "schema_revision": "0001_foundation"}
+    assert r.json() == {"status": "ready", "schema_revision": "0002_knowledge"}
 
 
 def test_db_outage_simulated(client: TestClient, monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -38,4 +38,9 @@ def test_request_id_is_propagated_or_generated(client: TestClient) -> None:
 
 def test_openapi_contract(client: TestClient) -> None:
     spec = client.get("/openapi.json").json()
-    assert set(spec["paths"]) == {"/health", "/ready", "/v1/applications/{application}/tenants/{tenant_id}/scope"}
+    assert set(spec["paths"]) == {
+        "/health", "/ready", "/v1/applications/{application}/tenants/{tenant_id}/scope",
+        "/v1/knowledge/bases", "/v1/knowledge/documents", "/v1/knowledge/documents/{document_id}",
+        "/v1/knowledge/documents/{document_id}/reindex", "/v1/knowledge/jobs/{job_id}", "/v1/knowledge/search",
+    }
+    assert set(spec["paths"]["/v1/knowledge/documents/{document_id}"]) == {"get", "delete"}

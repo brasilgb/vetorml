@@ -15,6 +15,17 @@ WORKDIR /srv/vetorml
 COPY requirements.txt .
 RUN pip install --require-hashes -r requirements.txt
 
+# Modelo de embeddings (VETORML-02): intfloat/multilingual-e5-small, licença MIT, fixado por commit e SHA-256.
+# ONNX quantizado int8; sem PyTorch. O processo confere o SHA-256 de novo ao carregar.
+ARG E5_REV=614241f622f53c4eeff9890bdc4f31cfecc418b3
+ADD --chmod=444 --checksum=sha256:dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88 \
+    https://huggingface.co/intfloat/multilingual-e5-small/resolve/${E5_REV}/onnx/model_qint8_avx512_vnni.onnx \
+    /srv/vetorml/models/multilingual-e5-small/onnx/model_qint8_avx512_vnni.onnx
+ADD --chmod=444 --checksum=sha256:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39 \
+    https://huggingface.co/intfloat/multilingual-e5-small/resolve/${E5_REV}/onnx/tokenizer.json \
+    /srv/vetorml/models/multilingual-e5-small/onnx/tokenizer.json
+RUN chmod -R a+rX /srv/vetorml/models
+
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
@@ -23,6 +34,7 @@ FROM base AS test
 COPY requirements-dev.txt .
 RUN pip install --require-hashes -r requirements-dev.txt
 COPY tests ./tests
+COPY eval ./eval
 USER vetorml
 CMD ["python", "-m", "pytest", "-q", "tests"]
 

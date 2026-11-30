@@ -5,3 +5,9 @@ pydantic-settings
 sqlalchemy
 alembic
 psycopg[binary]
+python-multipart
+numpy
+onnxruntime
+tokenizers
+pypdf
+defusedxml

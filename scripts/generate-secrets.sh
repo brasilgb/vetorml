@@ -9,8 +9,9 @@ gen() { [ -s "secrets/$1" ] || head -c 48 /dev/urandom | base64 | tr -d '/+=\n' 
 gen postgres_password
 gen vetorml_migrator_password
 gen vetorml_api_password
+gen vetorml_worker_password
 chown 999:999 secrets/postgres_password && chmod 0400 secrets/postgres_password
-chown 10001:999 secrets/vetorml_migrator_password secrets/vetorml_api_password
-chmod 0440 secrets/vetorml_migrator_password secrets/vetorml_api_password
+chown 10001:999 secrets/vetorml_migrator_password secrets/vetorml_api_password secrets/vetorml_worker_password
+chmod 0440 secrets/vetorml_migrator_password secrets/vetorml_api_password secrets/vetorml_worker_password
 chmod 0700 secrets
 ls -ln secrets
