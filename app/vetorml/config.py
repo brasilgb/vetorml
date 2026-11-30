@@ -49,8 +49,13 @@ class Settings(BaseSettings):
     search_min_similarity_lexical: float = Field(default=0.83, ge=0, le=1)
     search_min_lexical_coverage: float = Field(default=0.34, ge=0, le=1)
 
+    # Classificação (VETORML-03). Limiares de decisão ficam na versão ativa do classificador (banco).
+    classify_use_embeddings: bool = True
+    classifier_name: str = "vetorml-intent"
+
     # Limites de requisição por credencial (por minuto, por processo da API).
     rate_search_per_min: int = Field(default=120, ge=1)
+    rate_classify_per_min: int = Field(default=300, ge=1)
     rate_write_per_min: int = Field(default=30, ge=1)
     rate_read_per_min: int = Field(default=300, ge=1)
 

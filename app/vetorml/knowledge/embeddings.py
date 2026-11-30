@@ -142,6 +142,10 @@ class OnnxEmbeddingProvider:
     def embed_query(self, text: str) -> np.ndarray:
         return self._encode([self.spec.query_prefix + text])[0]
 
+    def embed_queries(self, texts: list[str]) -> np.ndarray:
+        """Comparação simétrica (mensagem x exemplos, VETORML-03): o E5 recomenda o prefixo de consulta nos dois lados."""
+        return self._encode([self.spec.query_prefix + t for t in texts])
+
     def token_count(self, text: str) -> int:
         return len(self.tokenizer.encode(text).ids)
 

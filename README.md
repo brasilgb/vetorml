@@ -6,6 +6,7 @@ Primeiro consumidor: VetorLeads. Sem porta publicada e sem rota no proxy: só é
 
 - Fundação (topologia, credenciais, operação, reversão): [`docs/VETORML-01.md`](docs/VETORML-01.md).
 - Base de conhecimento e busca semântica (ingestão, embeddings, busca híbrida, segurança): [`docs/VETORML-02.md`](docs/VETORML-02.md).
+- Classificação de intenções (regras + palavras-chave + embeddings, catálogo por escopo, feedback): [`docs/VETORML-03.md`](docs/VETORML-03.md).
 - Contrato: [`docs/openapi.json`](docs/openapi.json).
 
 Serviços (projeto Compose `vetorml`): `db` (PostgreSQL 17 + pgvector 0.8.0), `api` (FastAPI), `worker` (fila de
@@ -20,6 +21,8 @@ $C run --rm migrate                                 # alembic upgrade head
 $C run --rm -T migrate python -m vetorml.cli list-clients
 $C run --rm -T migrate python -m vetorml.cli list-bases
 $C run --rm -T migrate python -m vetorml.cli queue-status
+$C run --rm -T migrate python -m vetorml.cli list-intents
+$C run --rm -T migrate python -m vetorml.cli feedback-list
 ./scripts/backup.sh && ./scripts/restore-test.sh    # backup + restauração em banco descartável
 ```
 

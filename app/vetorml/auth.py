@@ -29,7 +29,11 @@ class Principal:
     permissions: frozenset[str] = frozenset()
 
 
-PERMISSIONS = ("knowledge:read", "knowledge:write", "knowledge:manage", "knowledge:search")
+PERMISSIONS = (
+    "knowledge:read", "knowledge:write", "knowledge:manage", "knowledge:search",
+    "classification:classify", "classification:read", "classification:write", "classification:manage",
+    "classification:feedback",
+)
 
 
 @dataclass(frozen=True, slots=True)

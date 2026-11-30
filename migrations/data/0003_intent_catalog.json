@@ -1,0 +1,194 @@
+{
+  "_comment": "Catálogo global inicial da VETORML-03. Congelado com a migração 0003: mudanças futuras entram por nova migração ou pela CLI. Padrões em texto normalizado (minúsculas, sem acentos). Palavra-chave com '*' final casa o radical. Regex só aqui ou pela CLI.",
+  "intents": [
+    {
+      "slug": "saudacao", "name": "Saudação", "category": "conversacional", "priority": 0,
+      "description": "Cumprimento sem pedido concreto.",
+      "keywords": [
+        {"pattern": "ola", "weight": 0.75}, {"pattern": "oi", "weight": 0.75}, {"pattern": "bom dia", "weight": 0.7},
+        {"pattern": "boa tarde", "weight": 0.7}, {"pattern": "boa noite", "weight": 0.5}, {"pattern": "tudo bem", "weight": 0.5},
+        {"pattern": "opa", "weight": 0.6}, {"pattern": "e ai", "weight": 0.6}, {"pattern": "saudacoes", "weight": 0.7}
+      ],
+      "patterns": [{"pattern": "^(oi+|ola+|opa|hey|hello|hi)\\b", "weight": 0.8}],
+      "examples": ["Olá, bom dia!", "Oi, tudo bem?", "Boa tarde", "E aí, tudo certo?", "Bom dia, pessoal"]
+    },
+    {
+      "slug": "despedida", "name": "Despedida", "category": "conversacional", "priority": 0,
+      "description": "Encerramento ou agradecimento final.",
+      "keywords": [
+        {"pattern": "tchau", "weight": 0.8}, {"pattern": "ate logo", "weight": 0.8}, {"pattern": "ate mais", "weight": 0.8},
+        {"pattern": "ate amanha", "weight": 0.75}, {"pattern": "obrigad*", "weight": 0.55}, {"pattern": "valeu", "weight": 0.6},
+        {"pattern": "agradeco", "weight": 0.55}, {"pattern": "abracos", "weight": 0.5}, {"pattern": "falou", "weight": 0.5}
+      ],
+      "patterns": [],
+      "examples": ["Obrigado, até mais!", "Valeu, tchau", "Era só isso, obrigada", "Até amanhã", "Agradeço a atenção, até logo"]
+    },
+    {
+      "slug": "interesse_comercial", "name": "Interesse comercial", "category": "comercial", "priority": 1,
+      "description": "Demonstra interesse em contratar, assinar ou conhecer o produto.",
+      "keywords": [
+        {"pattern": "tenho interesse", "weight": 0.85, "negatable": true}, {"pattern": "interessad*", "weight": 0.7, "negatable": true},
+        {"pattern": "quero contratar", "weight": 0.85, "negatable": true}, {"pattern": "contratar", "weight": 0.6, "negatable": true},
+        {"pattern": "assinar", "weight": 0.6, "negatable": true}, {"pattern": "quero comprar", "weight": 0.85, "negatable": true},
+        {"pattern": "saber mais", "weight": 0.6, "negatable": true}, {"pattern": "quero conhecer", "weight": 0.7, "negatable": true},
+        {"pattern": "como faco para contratar", "weight": 0.85}, {"pattern": "fechar negocio", "weight": 0.8, "negatable": true}
+      ],
+      "patterns": [],
+      "examples": ["Tenho interesse no sistema", "Quero contratar o plano de vocês", "Gostaria de saber mais sobre o produto",
+                   "Como faço para assinar?", "Quero conhecer a solução para minha empresa"]
+    },
+    {
+      "slug": "consulta_preco", "name": "Consulta de preço", "category": "comercial", "priority": 1,
+      "description": "Pergunta preço, valor, planos ou formas de cobrança.",
+      "keywords": [
+        {"pattern": "quanto custa", "weight": 0.9}, {"pattern": "preco*", "weight": 0.8}, {"pattern": "valor", "weight": 0.6},
+        {"pattern": "valores", "weight": 0.7}, {"pattern": "mensalidade", "weight": 0.75}, {"pattern": "planos", "weight": 0.6},
+        {"pattern": "tabela de precos", "weight": 0.9}, {"pattern": "quanto fica", "weight": 0.8}, {"pattern": "quanto e", "weight": 0.6},
+        {"pattern": "custo", "weight": 0.6}
+      ],
+      "patterns": [{"pattern": "\\bquanto (custa|sai|fica|cobra|e o)\\b", "weight": 0.85}],
+      "examples": ["Quanto custa o sistema?", "Qual o valor da mensalidade?", "Me passa a tabela de preços",
+                   "Quais são os planos e valores?", "Quanto fica por mês?"]
+    },
+    {
+      "slug": "solicitacao_demonstracao", "name": "Solicitação de demonstração", "category": "comercial", "priority": 1,
+      "description": "Pede demonstração, apresentação, reunião ou período de teste.",
+      "keywords": [
+        {"pattern": "demonstracao", "weight": 0.9}, {"pattern": "demo", "weight": 0.8}, {"pattern": "apresentacao", "weight": 0.65},
+        {"pattern": "teste gratis", "weight": 0.85}, {"pattern": "periodo de teste", "weight": 0.85}, {"pattern": "trial", "weight": 0.8},
+        {"pattern": "agendar uma reuniao", "weight": 0.75}, {"pattern": "testar o sistema", "weight": 0.8}, {"pattern": "ver funcionando", "weight": 0.75}
+      ],
+      "patterns": [],
+      "examples": ["Gostaria de agendar uma demonstração", "Vocês têm período de teste grátis?", "Posso ver o sistema funcionando?",
+                   "Quero uma apresentação da ferramenta", "Dá para testar antes de contratar?"]
+    },
+    {
+      "slug": "solicitacao_orcamento", "name": "Solicitação de orçamento", "category": "comercial", "priority": 1,
+      "description": "Pede orçamento, proposta ou cotação formal.",
+      "keywords": [
+        {"pattern": "orcamento*", "weight": 0.9}, {"pattern": "proposta", "weight": 0.75}, {"pattern": "cotacao", "weight": 0.85},
+        {"pattern": "proposta comercial", "weight": 0.9}, {"pattern": "fazer um orcamento", "weight": 0.9}
+      ],
+      "patterns": [],
+      "examples": ["Preciso de um orçamento", "Podem me enviar uma proposta comercial?", "Gostaria de uma cotação para 10 usuários",
+                   "Faz um orçamento para minha loja", "Quero receber uma proposta"]
+    },
+    {
+      "slug": "duvida_produto", "name": "Dúvida sobre produto", "category": "comercial", "priority": 1,
+      "description": "Pergunta sobre funcionalidades, integrações ou funcionamento.",
+      "keywords": [
+        {"pattern": "como funciona", "weight": 0.8}, {"pattern": "funcionalidade*", "weight": 0.7}, {"pattern": "integra*", "weight": 0.55},
+        {"pattern": "e possivel", "weight": 0.5}, {"pattern": "o sistema faz", "weight": 0.75}, {"pattern": "voces tem", "weight": 0.45},
+        {"pattern": "recurso*", "weight": 0.45}, {"pattern": "da para", "weight": 0.35}, {"pattern": "consigo usar", "weight": 0.5}
+      ],
+      "patterns": [{"pattern": "\\b(o sistema|a plataforma|o app|o aplicativo) (faz|tem|permite|emite|gera|integra)\\b", "weight": 0.8}],
+      "examples": ["Como funciona o sistema?", "Vocês têm integração com WhatsApp?", "O aplicativo emite nota fiscal?",
+                   "É possível usar no celular?", "Quais funcionalidades estão incluídas?"]
+    },
+    {
+      "slug": "suporte_tecnico", "name": "Suporte técnico", "category": "suporte", "priority": 1,
+      "description": "Relata erro, falha de acesso ou mau funcionamento.",
+      "keywords": [
+        {"pattern": "erro", "weight": 0.75}, {"pattern": "nao funciona", "weight": 0.85}, {"pattern": "parou de funcionar", "weight": 0.9},
+        {"pattern": "nao consigo acessar", "weight": 0.9}, {"pattern": "nao consigo entrar", "weight": 0.9}, {"pattern": "travou", "weight": 0.8},
+        {"pattern": "travando", "weight": 0.8}, {"pattern": "bug", "weight": 0.8}, {"pattern": "fora do ar", "weight": 0.85},
+        {"pattern": "esqueci minha senha", "weight": 0.85}, {"pattern": "senha", "weight": 0.5}, {"pattern": "suporte", "weight": 0.6},
+        {"pattern": "lento", "weight": 0.55}, {"pattern": "nao carrega", "weight": 0.8}
+      ],
+      "patterns": [{"pattern": "\\bnao (consigo|da para|esta) (logar|acessar|entrar|abrir|salvar|imprimir|funcionando)\\b", "weight": 0.85}],
+      "examples": ["O sistema está dando erro ao salvar", "Não consigo acessar minha conta", "O aplicativo travou",
+                   "Esqueci minha senha", "A tela não carrega desde ontem"]
+    },
+    {
+      "slug": "problema_financeiro", "name": "Problema financeiro", "category": "financeiro", "priority": 1,
+      "description": "Boleto, cobrança, pagamento, fatura, estorno ou reembolso.",
+      "keywords": [
+        {"pattern": "boleto", "weight": 0.8}, {"pattern": "cobranca indevida", "weight": 0.95}, {"pattern": "cobranca", "weight": 0.7},
+        {"pattern": "cobrado duas vezes", "weight": 0.95}, {"pattern": "pagamento", "weight": 0.65}, {"pattern": "fatura", "weight": 0.75},
+        {"pattern": "estorno", "weight": 0.9}, {"pattern": "reembolso", "weight": 0.9}, {"pattern": "cartao recusado", "weight": 0.85},
+        {"pattern": "segunda via", "weight": 0.8}, {"pattern": "nota fiscal", "weight": 0.45}, {"pattern": "debito", "weight": 0.5}
+      ],
+      "patterns": [],
+      "examples": ["Fui cobrado duas vezes", "Preciso da segunda via do boleto", "Meu pagamento não foi reconhecido",
+                   "Quero o estorno da cobrança", "A fatura veio com valor errado"]
+    },
+    {
+      "slug": "reclamacao", "name": "Reclamação", "category": "retencao", "priority": 1, "review_always": true,
+      "description": "Insatisfação, queixa ou ameaça de reclamação externa.",
+      "keywords": [
+        {"pattern": "reclamacao", "weight": 0.85}, {"pattern": "reclamar", "weight": 0.8}, {"pattern": "absurdo", "weight": 0.8},
+        {"pattern": "pessimo", "weight": 0.85}, {"pattern": "insatisfeit*", "weight": 0.85}, {"pattern": "procon", "weight": 0.95},
+        {"pattern": "reclame aqui", "weight": 0.95}, {"pattern": "descaso", "weight": 0.9}, {"pattern": "ninguem resolve", "weight": 0.9},
+        {"pattern": "falta de respeito", "weight": 0.85}, {"pattern": "decepcionad*", "weight": 0.8}, {"pattern": "horrivel", "weight": 0.8}
+      ],
+      "patterns": [],
+      "examples": ["Isso é um absurdo, ninguém resolve meu problema", "Estou muito insatisfeito com o atendimento",
+                   "Vou reclamar no Procon", "Péssimo serviço", "Que descaso com o cliente"]
+    },
+    {
+      "slug": "solicitacao_cancelamento", "name": "Solicitação de cancelamento", "category": "retencao", "priority": 1,
+      "review_always": true,
+      "description": "Pede cancelamento, rescisão ou encerramento.",
+      "keywords": [
+        {"pattern": "cancelar", "weight": 0.85, "negatable": true}, {"pattern": "cancelamento", "weight": 0.85, "negatable": true},
+        {"pattern": "cancela", "weight": 0.75, "negatable": true}, {"pattern": "rescindir", "weight": 0.9, "negatable": true},
+        {"pattern": "encerrar*", "weight": 0.6, "negatable": true}, {"pattern": "desistir", "weight": 0.7, "negatable": true},
+        {"pattern": "nao quero mais", "weight": 0.75}
+      ],
+      "patterns": [{"pattern": "\\b(cancelar|encerrar|rescindir) (o|a|meu|minha) (plano|assinatura|contrato|conta)\\b", "weight": 0.95}],
+      "examples": ["Quero cancelar minha assinatura", "Como faço o cancelamento do plano?", "Não quero mais usar o sistema",
+                   "Preciso encerrar o contrato", "Desejo rescindir o serviço"]
+    },
+    {
+      "slug": "atendimento_humano", "name": "Solicitação de atendimento humano", "category": "suporte", "priority": 1,
+      "review_always": true,
+      "description": "Pede para falar com uma pessoa.",
+      "keywords": [
+        {"pattern": "atendente", "weight": 0.85}, {"pattern": "falar com alguem", "weight": 0.85}, {"pattern": "falar com uma pessoa", "weight": 0.9},
+        {"pattern": "humano", "weight": 0.8}, {"pattern": "pessoa de verdade", "weight": 0.9}, {"pattern": "robo", "weight": 0.55},
+        {"pattern": "vendedor", "weight": 0.55}, {"pattern": "consultor", "weight": 0.5}
+      ],
+      "patterns": [{"pattern": "\\b(falar|conversar) com (um|uma|o|a)? ?(atendente|humano|pessoa|responsavel|gerente|vendedor)\\b", "weight": 0.95}],
+      "examples": ["Quero falar com um atendente", "Tem alguém de verdade aí?", "Me passa para um humano",
+                   "Prefiro conversar com uma pessoa", "Chama o responsável, por favor"]
+    },
+    {
+      "slug": "mensagem_promocional", "name": "Mensagem promocional", "category": "ruido", "priority": 1,
+      "description": "Divulgação, oferta ou propaganda enviada ao tenant.",
+      "keywords": [
+        {"pattern": "promocao", "weight": 0.6}, {"pattern": "oferta imperdivel", "weight": 0.85}, {"pattern": "desconto exclusivo", "weight": 0.8},
+        {"pattern": "aproveite", "weight": 0.6}, {"pattern": "so hoje", "weight": 0.55}, {"pattern": "parceria", "weight": 0.45},
+        {"pattern": "divulgacao", "weight": 0.6}, {"pattern": "seguidores", "weight": 0.6}, {"pattern": "trafego pago", "weight": 0.7}
+      ],
+      "patterns": [],
+      "examples": ["Aproveite: oferta imperdível só hoje!", "Somos uma agência e oferecemos tráfego pago para sua empresa",
+                   "Desconto exclusivo para você, confira", "Proposta de parceria para divulgação da sua marca",
+                   "Aumente seus seguidores agora"]
+    },
+    {
+      "slug": "possivel_spam", "name": "Possível spam", "category": "ruido", "priority": 1, "review_always": true,
+      "description": "Golpe, link suspeito, ganho fácil ou conteúdo automatizado.",
+      "keywords": [
+        {"pattern": "ganhe dinheiro", "weight": 0.9}, {"pattern": "renda extra", "weight": 0.75}, {"pattern": "clique aqui", "weight": 0.7},
+        {"pattern": "criptomoeda*", "weight": 0.75}, {"pattern": "bitcoin", "weight": 0.7}, {"pattern": "voce foi sorteado", "weight": 0.9},
+        {"pattern": "premio", "weight": 0.55}, {"pattern": "pix de", "weight": 0.4}, {"pattern": "investimento garantido", "weight": 0.9}
+      ],
+      "patterns": [{"pattern": "(https?://|www\\.)\\S*(bit\\.ly|tinyurl|encurtador|\\.xyz|\\.top|\\.click)", "weight": 0.85}],
+      "examples": ["Ganhe dinheiro rápido sem sair de casa", "Você foi sorteado! Clique aqui para resgatar o prêmio",
+                   "Investimento garantido em criptomoedas", "Renda extra de R$ 500 por dia", "Resgate seu bônus no link"]
+    },
+    {
+      "slug": "mensagem_irrelevante", "name": "Mensagem irrelevante", "category": "ruido", "priority": 0,
+      "description": "Ruído, teste, risadas ou conteúdo fora de contexto.",
+      "keywords": [{"pattern": "teste", "weight": 0.45}, {"pattern": "kkk*", "weight": 0.7}, {"pattern": "rsrs*", "weight": 0.6}],
+      "patterns": [{"pattern": "^(k{2,}|(ha){2,}|(rs){1,}|teste+|[.?!]+|ok+|hm+|ah+)$", "weight": 0.8}],
+      "examples": ["kkkkk", "teste", "...", "hmm", "mensagem errada, desculpa"]
+    },
+    {
+      "slug": "intencao_desconhecida", "name": "Intenção desconhecida", "category": "indefinida", "priority": 0,
+      "review_always": true,
+      "description": "Atribuída pelo motor quando nenhuma intenção atinge o limiar. Não recebe regras nem exemplos.",
+      "keywords": [], "patterns": [], "examples": []
+    }
+  ]
+}

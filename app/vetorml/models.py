@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import ARRAY, BigInteger, Boolean, DateTime, ForeignKey, Integer, LargeBinary, MetaData, SmallInteger, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB
+import uuid
+
+from sqlalchemy import ARRAY, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, LargeBinary, MetaData, SmallInteger, String, Text, func
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 SCHEMA = "vetorml"
@@ -192,4 +194,120 @@ class KnowledgeAuditLog(Base):
     object_id: Mapped[int | None] = mapped_column(BigInteger)
     details: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
     request_id: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ------------------------------------------------------------------ classificação de intenções (VETORML-03)
+
+
+class ClassifierVersion(Base):
+    __tablename__ = "classifier_versions"
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    version: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)  # ensemble | supervised
+    config: Mapped[dict[str, object]] = mapped_column(JSONB)
+    training_data_sha256: Mapped[str | None] = mapped_column(Text)
+    metrics: Mapped[dict[str, object] | None] = mapped_column(JSONB)
+    active: Mapped[bool] = mapped_column(Boolean, default=False)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IntentRow(Base):
+    __tablename__ = "intents"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    scope: Mapped[str] = mapped_column(Text)  # global | application | tenant
+    application_slug: Mapped[str | None] = mapped_column(ForeignKey("applications.slug"))
+    tenant_id: Mapped[str | None] = mapped_column(Text)
+    slug: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    priority: Mapped[int] = mapped_column(SmallInteger, default=1)
+    review_always: Mapped[bool] = mapped_column(Boolean, default=False)
+    channels: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IntentRuleRow(Base):
+    __tablename__ = "intent_rules"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    intent_id: Mapped[int] = mapped_column(ForeignKey("intents.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # keyword | regex
+    pattern: Mapped[str] = mapped_column(Text)
+    weight: Mapped[float] = mapped_column(Float)
+    negatable: Mapped[bool] = mapped_column(Boolean, default=False)
+    channels: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IntentExampleRow(Base):
+    __tablename__ = "intent_examples"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    intent_id: Mapped[int] = mapped_column(ForeignKey("intents.id", ondelete="CASCADE"))
+    text: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Text, default="api")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ClassificationResult(Base):
+    """Resultado de uma classificação. Guarda hash e tamanho da mensagem, nunca o texto."""
+
+    __tablename__ = "classification_results"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    trace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), unique=True)
+    client_id: Mapped[int] = mapped_column(BigInteger)
+    application_slug: Mapped[str] = mapped_column(Text)
+    tenant_id: Mapped[str] = mapped_column(Text)
+    channel: Mapped[str] = mapped_column(Text)
+    external_ref: Mapped[str | None] = mapped_column(Text)
+    message_sha256: Mapped[str] = mapped_column(Text)
+    message_chars: Mapped[int] = mapped_column(Integer)
+    context_count: Mapped[int] = mapped_column(SmallInteger, default=0)
+    primary_intent: Mapped[str] = mapped_column(Text)
+    primary_intent_id: Mapped[int | None] = mapped_column(ForeignKey("intents.id", ondelete="SET NULL"))
+    category: Mapped[str] = mapped_column(Text)
+    score: Mapped[float] = mapped_column(Float)
+    secondary: Mapped[list[dict[str, object]]] = mapped_column(JSONB, default=list)
+    candidates: Mapped[list[dict[str, object]]] = mapped_column(JSONB, default=list)
+    method: Mapped[str] = mapped_column(Text)
+    unknown: Mapped[bool] = mapped_column(Boolean)
+    needs_review: Mapped[bool] = mapped_column(Boolean)
+    review_reasons: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    degraded: Mapped[bool] = mapped_column(Boolean, default=False)
+    classifier_version_id: Mapped[int] = mapped_column(ForeignKey("classifier_versions.id"))
+    catalog_revision: Mapped[str] = mapped_column(Text)
+    duration_ms: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ClassificationFeedback(Base):
+    __tablename__ = "classification_feedback"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    result_id: Mapped[int] = mapped_column(ForeignKey("classification_results.id", ondelete="CASCADE"))
+    client_id: Mapped[int] = mapped_column(BigInteger)
+    application_slug: Mapped[str] = mapped_column(Text)
+    tenant_id: Mapped[str] = mapped_column(Text)
+    is_correct: Mapped[bool] = mapped_column(Boolean)
+    correct_intents: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    comment: Mapped[str | None] = mapped_column(Text)
+    message_text: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, default="pending")
+    reviewed_by: Mapped[str | None] = mapped_column(Text)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

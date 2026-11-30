@@ -3,7 +3,7 @@
  "info": {
   "title": "VetorML",
   "description": "API privada de inteligência compartilhada da ABrasilSistemas.",
-  "version": "0.2.0"
+  "version": "0.3.0"
  },
  "paths": {
   "/health": {
@@ -712,6 +712,880 @@
      }
     }
    }
+  },
+  "/v1/classification/classify": {
+   "post": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Classify Message",
+    "description": "Classifica uma mensagem no catálogo efetivo (global + aplicação + tenant). Não executa nenhuma ação.",
+    "operationId": "classify_message_v1_classification_classify_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClassifyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClassifyOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "503": {
+      "description": "Classificador indisponível."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/results/{trace_id}": {
+   "get": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Get Result",
+    "operationId": "get_result_v1_classification_results__trace_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "trace_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Trace Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/vetorml__api__classification__ResultOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/intents": {
+   "get": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "List Intents",
+    "description": "Intenções visíveis: globais, da aplicação e do tenant. Com effective=true, aplica precedência e canal.",
+    "operationId": "list_intents_v1_classification_intents_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Channel"
+      }
+     },
+     {
+      "name": "effective",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "true: só o catálogo efetivo (precedência aplicada).",
+       "default": false,
+       "title": "Effective"
+      },
+      "description": "true: só o catálogo efetivo (precedência aplicada)."
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/IntentOut"
+         },
+         "title": "Response List Intents V1 Classification Intents Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Create Intent",
+    "description": "Cria intenção privada do tenant (ou da aplicação, com classification:manage). Pode substituir uma global\nde mesmo slug no catálogo efetivo. Intenções globais só pela migração/CLI.",
+    "operationId": "create_intent_v1_classification_intents_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IntentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IntentOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "409": {
+      "description": "Slug já existe neste escopo."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/intents/{intent_id}": {
+   "get": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Get Intent",
+    "operationId": "get_intent_v1_classification_intents__intent_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "intent_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Intent Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IntentOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Update Intent",
+    "operationId": "update_intent_v1_classification_intents__intent_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "intent_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Intent Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IntentPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IntentOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/intents/{intent_id}/examples": {
+   "post": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Add Example",
+    "operationId": "add_example_v1_classification_intents__intent_id__examples_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "intent_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Intent Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExampleIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExampleOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "409": {
+      "description": "Exemplo já existe."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/intents/{intent_id}/keywords": {
+   "post": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Add Keyword",
+    "description": "Só palavras-chave pela API; expressões regulares ficam restritas à CLI de administração.",
+    "operationId": "add_keyword_v1_classification_intents__intent_id__keywords_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "intent_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Intent Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KeywordIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RuleOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "409": {
+      "description": "Palavra-chave já existe."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/intents/{intent_id}/examples/{example_id}": {
+   "delete": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Remove Example",
+    "description": "Desativa o exemplo (exclusão lógica).",
+    "operationId": "remove_example_v1_classification_intents__intent_id__examples__example_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "intent_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Intent Id"
+      }
+     },
+     {
+      "name": "example_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Example Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/intents/{intent_id}/rules/{rule_id}": {
+   "delete": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Remove Rule",
+    "description": "Desativa a regra (exclusão lógica).",
+    "operationId": "remove_rule_v1_classification_intents__intent_id__rules__rule_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "intent_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Intent Id"
+      }
+     },
+     {
+      "name": "rule_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Rule Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/classification/feedback": {
+   "post": {
+    "tags": [
+     "classification"
+    ],
+    "summary": "Add Feedback",
+    "description": "Registra correção/confirmação para curadoria futura. Nada é retreinado nem alterado automaticamente.",
+    "operationId": "add_feedback_v1_classification_feedback_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -934,6 +1808,208 @@
     ],
     "title": "Body_upload_document_v1_knowledge_documents_post"
    },
+   "CandidateOut": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Pontuação heurística de 0 a 1 para ordenar e aplicar limiares. Não é probabilidade calibrada."
+     },
+     "contributions": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Contributions",
+      "description": "Contribuição ponderada de cada método (rules, keywords, embeddings, supervised, context)."
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "score",
+     "contributions"
+    ],
+    "title": "CandidateOut"
+   },
+   "ClassifyIn": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message"
+     },
+     "channel": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+      "title": "Channel",
+      "description": "Ex.: webchat, whatsapp, email.",
+      "default": "webchat"
+     },
+     "context": {
+      "items": {
+       "$ref": "#/components/schemas/ContextMessage"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Context",
+      "description": "Mensagens anteriores, da mais antiga para a mais recente."
+     },
+     "intents": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Intents",
+      "description": "Restringe a classificação a estes slugs."
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[\\w.:/@#-]{1,200}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref",
+      "description": "Id da mensagem no consumidor."
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "ClassifyIn"
+   },
+   "ClassifyOut": {
+    "properties": {
+     "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Trace Id"
+     },
+     "primary_intent": {
+      "$ref": "#/components/schemas/IntentScore"
+     },
+     "secondary_intents": {
+      "items": {
+       "$ref": "#/components/schemas/IntentScore"
+      },
+      "type": "array",
+      "title": "Secondary Intents"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Pontuação heurística de 0 a 1 para ordenar e aplicar limiares. Não é probabilidade calibrada."
+     },
+     "method": {
+      "type": "string",
+      "title": "Method",
+      "description": "rules | keywords | embeddings | supervised | ensemble | context | none"
+     },
+     "unknown": {
+      "type": "boolean",
+      "title": "Unknown"
+     },
+     "needs_review": {
+      "type": "boolean",
+      "title": "Needs Review"
+     },
+     "review_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Review Reasons",
+      "description": "unknown_intent, low_score, ambiguous, sensitive_intent, context_dependent, degraded"
+     },
+     "classifier_version": {
+      "type": "string",
+      "title": "Classifier Version"
+     },
+     "catalog_revision": {
+      "type": "string",
+      "title": "Catalog Revision"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/CandidateOut"
+      },
+      "type": "array",
+      "title": "Candidates"
+     },
+     "timings_ms": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Timings Ms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "trace_id",
+     "primary_intent",
+     "secondary_intents",
+     "category",
+     "score",
+     "method",
+     "unknown",
+     "needs_review",
+     "review_reasons",
+     "classifier_version",
+     "catalog_revision",
+     "candidates",
+     "timings_ms"
+    ],
+    "title": "ClassifyOut"
+   },
+   "ContextMessage": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "customer",
+       "agent",
+       "system"
+      ],
+      "title": "Role",
+      "default": "customer"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "ContextMessage"
+   },
    "DocumentAccepted": {
     "properties": {
      "document": {
@@ -1117,6 +2193,127 @@
     ],
     "title": "DocumentOut"
    },
+   "ExampleIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 2,
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "ExampleIn"
+   },
+   "ExampleOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "source"
+    ],
+    "title": "ExampleOut"
+   },
+   "FeedbackIn": {
+    "properties": {
+     "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Trace Id"
+     },
+     "is_correct": {
+      "type": "boolean",
+      "title": "Is Correct"
+     },
+     "correct_intents": {
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "title": "Correct Intents"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "message_text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message Text",
+      "description": "Opcional (opt-in): texto para curadoria futura. Envie só se a política de dados permitir."
+     }
+    },
+    "type": "object",
+    "required": [
+     "trace_id",
+     "is_correct"
+    ],
+    "title": "FeedbackIn"
+   },
+   "FeedbackOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Trace Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "trace_id",
+     "status",
+     "created_at"
+    ],
+    "title": "FeedbackOut"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -1142,6 +2339,371 @@
      "status"
     ],
     "title": "HealthOut"
+   },
+   "IntentIn": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "category": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "title": "Category"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "tenant",
+       "application"
+      ],
+      "title": "Scope",
+      "description": "tenant: privada (classification:write). application: da aplicação (manage).",
+      "default": "tenant"
+     },
+     "priority": {
+      "type": "integer",
+      "maximum": 9.0,
+      "minimum": 0.0,
+      "title": "Priority",
+      "description": "0 = conversacional (não vence intenção substantiva).",
+      "default": 1
+     },
+     "review_always": {
+      "type": "boolean",
+      "title": "Review Always",
+      "default": false
+     },
+     "channels": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "type": "array",
+        "maxItems": 10,
+        "minItems": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Channels"
+     },
+     "keywords": {
+      "items": {
+       "$ref": "#/components/schemas/KeywordIn"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Keywords"
+     },
+     "examples": {
+      "items": {
+       "type": "string",
+       "maxLength": 500,
+       "minLength": 2
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Examples"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "name",
+     "category"
+    ],
+    "title": "IntentIn"
+   },
+   "IntentOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "scope": {
+      "type": "string",
+      "title": "Scope"
+     },
+     "application": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application"
+     },
+     "tenant_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tenant Id"
+     },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "review_always": {
+      "type": "boolean",
+      "title": "Review Always"
+     },
+     "channels": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Channels"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "writable": {
+      "type": "boolean",
+      "title": "Writable"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "rules": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/RuleOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rules"
+     },
+     "examples": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ExampleOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Examples"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "slug",
+     "name",
+     "category",
+     "description",
+     "scope",
+     "application",
+     "tenant_id",
+     "priority",
+     "review_always",
+     "channels",
+     "active",
+     "writable",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "IntentOut"
+   },
+   "IntentPatch": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 9.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
+     },
+     "review_always": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Review Always"
+     },
+     "channels": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "type": "array",
+        "maxItems": 10,
+        "minItems": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Channels"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "title": "IntentPatch"
+   },
+   "IntentScore": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Pontuação heurística de 0 a 1 para ordenar e aplicar limiares. Não é probabilidade calibrada."
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "name",
+     "category",
+     "score"
+    ],
+    "title": "IntentScore"
    },
    "JobOut": {
     "properties": {
@@ -1250,6 +2812,35 @@
     ],
     "title": "JobOut"
    },
+   "KeywordIn": {
+    "properties": {
+     "pattern": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Pattern",
+      "description": "Palavra ou frase; '*' no fim casa o radical."
+     },
+     "weight": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Weight",
+      "default": 0.7
+     },
+     "negatable": {
+      "type": "boolean",
+      "title": "Negatable",
+      "description": "Ignora o termo quando precedido de negação (não, nunca...).",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "pattern"
+    ],
+    "title": "KeywordIn"
+   },
    "ModelOut": {
     "properties": {
      "name": {
@@ -1297,77 +2888,53 @@
     ],
     "title": "ReadyOut"
    },
-   "ResultOut": {
+   "RuleOut": {
     "properties": {
-     "chunk_id": {
+     "id": {
       "type": "integer",
-      "title": "Chunk Id"
+      "title": "Id"
      },
-     "content": {
+     "kind": {
       "type": "string",
-      "title": "Content"
+      "title": "Kind"
      },
-     "knowledge_base_id": {
-      "type": "integer",
-      "title": "Knowledge Base Id"
-     },
-     "knowledge_base_slug": {
+     "pattern": {
       "type": "string",
-      "title": "Knowledge Base Slug"
+      "title": "Pattern"
      },
-     "knowledge_base_scope": {
-      "type": "string",
-      "title": "Knowledge Base Scope"
-     },
-     "source": {
-      "$ref": "#/components/schemas/SourceOut"
-     },
-     "score": {
+     "weight": {
       "type": "number",
-      "title": "Score",
-      "description": "Relevância combinada (RRF). Serve para ordenar, não é probabilidade."
+      "title": "Weight"
      },
-     "vector_similarity": {
-      "type": "number",
-      "title": "Vector Similarity",
-      "description": "Similaridade de cosseno com a pergunta (-1 a 1). Não é probabilidade."
+     "negatable": {
+      "type": "boolean",
+      "title": "Negatable"
      },
-     "text_rank": {
+     "channels": {
       "anyOf": [
        {
-        "type": "number"
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Text Rank"
-     },
-     "lexical_coverage": {
-      "type": "number",
-      "title": "Lexical Coverage",
-      "description": "Fração dos termos da pergunta presentes no fragmento."
-     },
-     "evidence": {
-      "type": "boolean",
-      "title": "Evidence"
+      "title": "Channels"
      }
     },
     "type": "object",
     "required": [
-     "chunk_id",
-     "content",
-     "knowledge_base_id",
-     "knowledge_base_slug",
-     "knowledge_base_scope",
-     "source",
-     "score",
-     "vector_similarity",
-     "text_rank",
-     "lexical_coverage",
-     "evidence"
+     "id",
+     "kind",
+     "pattern",
+     "weight",
+     "negatable",
+     "channels"
     ],
-    "title": "ResultOut"
+    "title": "RuleOut"
    },
    "ScopeOut": {
     "properties": {
@@ -1470,7 +3037,7 @@
      },
      "results": {
       "items": {
-       "$ref": "#/components/schemas/ResultOut"
+       "$ref": "#/components/schemas/vetorml__api__knowledge__ResultOut"
       },
       "type": "array",
       "title": "Results"
@@ -1741,6 +3308,183 @@
      "processed_at"
     ],
     "title": "VersionOut"
+   },
+   "vetorml__api__classification__ResultOut": {
+    "properties": {
+     "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Trace Id"
+     },
+     "channel": {
+      "type": "string",
+      "title": "Channel"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "primary_intent": {
+      "type": "string",
+      "title": "Primary Intent"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Pontuação heurística de 0 a 1 para ordenar e aplicar limiares. Não é probabilidade calibrada."
+     },
+     "secondary": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Secondary"
+     },
+     "method": {
+      "type": "string",
+      "title": "Method"
+     },
+     "unknown": {
+      "type": "boolean",
+      "title": "Unknown"
+     },
+     "needs_review": {
+      "type": "boolean",
+      "title": "Needs Review"
+     },
+     "review_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Review Reasons"
+     },
+     "degraded": {
+      "type": "boolean",
+      "title": "Degraded"
+     },
+     "classifier_version_id": {
+      "type": "integer",
+      "title": "Classifier Version Id"
+     },
+     "catalog_revision": {
+      "type": "string",
+      "title": "Catalog Revision"
+     },
+     "message_chars": {
+      "type": "integer",
+      "title": "Message Chars"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "trace_id",
+     "channel",
+     "external_ref",
+     "primary_intent",
+     "category",
+     "score",
+     "secondary",
+     "method",
+     "unknown",
+     "needs_review",
+     "review_reasons",
+     "degraded",
+     "classifier_version_id",
+     "catalog_revision",
+     "message_chars",
+     "created_at"
+    ],
+    "title": "ResultOut"
+   },
+   "vetorml__api__knowledge__ResultOut": {
+    "properties": {
+     "chunk_id": {
+      "type": "integer",
+      "title": "Chunk Id"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "knowledge_base_id": {
+      "type": "integer",
+      "title": "Knowledge Base Id"
+     },
+     "knowledge_base_slug": {
+      "type": "string",
+      "title": "Knowledge Base Slug"
+     },
+     "knowledge_base_scope": {
+      "type": "string",
+      "title": "Knowledge Base Scope"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceOut"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Relevância combinada (RRF). Serve para ordenar, não é probabilidade."
+     },
+     "vector_similarity": {
+      "type": "number",
+      "title": "Vector Similarity",
+      "description": "Similaridade de cosseno com a pergunta (-1 a 1). Não é probabilidade."
+     },
+     "text_rank": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text Rank"
+     },
+     "lexical_coverage": {
+      "type": "number",
+      "title": "Lexical Coverage",
+      "description": "Fração dos termos da pergunta presentes no fragmento."
+     },
+     "evidence": {
+      "type": "boolean",
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chunk_id",
+     "content",
+     "knowledge_base_id",
+     "knowledge_base_slug",
+     "knowledge_base_scope",
+     "source",
+     "score",
+     "vector_similarity",
+     "text_rank",
+     "lexical_coverage",
+     "evidence"
+    ],
+    "title": "ResultOut"
    }
   },
   "securitySchemes": {

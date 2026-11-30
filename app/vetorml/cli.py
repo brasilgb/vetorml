@@ -6,8 +6,10 @@ Uso: python -m vetorml.cli <comando> ...
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
+from datetime import datetime
 
 from pathlib import Path
 
@@ -19,8 +21,15 @@ from vetorml.db import build_engine
 from vetorml.knowledge.formats import FormatError, detect_format, validate
 from vetorml.knowledge.service import Upload, audit, enqueue, store_upload
 from vetorml.auth import PERMISSIONS
+from vetorml.classification.catalog import MAX_REGEX_LENGTH
+from vetorml.classification.text import normalize
 from vetorml.models import (
     ApiClient,
+    ClassificationFeedback,
+    ClassificationResult,
+    IntentExampleRow,
+    IntentRow,
+    IntentRuleRow,
     Application,
     ClientTenantGrant,
     KnowledgeBase,
@@ -204,6 +213,112 @@ def cmd_queue_status(_: argparse.Namespace) -> None:
             print(f"{kind}\t{st}\t{n}")
 
 
+# ---------------------------------------------------------------- classificação (VETORML-03)
+
+
+def cmd_list_intents(args: argparse.Namespace) -> None:
+    with _session() as s:
+        q = select(IntentRow).order_by(IntentRow.scope, IntentRow.application_slug, IntentRow.tenant_id, IntentRow.slug)
+        if args.application:
+            q = q.where((IntentRow.application_slug == args.application) | (IntentRow.scope == "global"))
+        for i in s.scalars(q):
+            n_rules = s.scalar(select(func.count()).where(IntentRuleRow.intent_id == i.id, IntentRuleRow.active))
+            n_ex = s.scalar(select(func.count()).where(IntentExampleRow.intent_id == i.id, IntentExampleRow.active))
+            print(f"{i.id}\t{i.scope}\t{i.application_slug or '-'}\t{i.tenant_id or '-'}\t{i.slug}\t{i.category}\t"
+                  f"{'ativa' if i.active else 'inativa'}\tregras={n_rules}\texemplos={n_ex}")
+
+
+def cmd_add_intent_rule(args: argparse.Namespace) -> None:
+    """Regex só por aqui (padrões revisados por quem administra). Palavra-chave é normalizada."""
+    if not 0 < args.weight <= 1:
+        sys.exit("peso deve estar em (0, 1]")
+    pattern = args.pattern
+    if args.kind == "regex":
+        if len(pattern) > MAX_REGEX_LENGTH:
+            sys.exit("regex longa demais")
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            sys.exit(f"regex inválida: {exc}")
+    else:
+        stem = pattern.endswith("*")
+        pattern = normalize(pattern.rstrip("*")) + ("*" if stem else "")
+        if len(pattern.rstrip("*")) < 2:
+            sys.exit("palavra-chave muito curta")
+    with _session() as s, s.begin():
+        intent = s.get(IntentRow, args.intent_id)
+        if intent is None:
+            sys.exit("intenção inexistente")
+        rule = IntentRuleRow(intent_id=intent.id, kind=args.kind, pattern=pattern, weight=args.weight,
+                             negatable=args.negatable, created_by="cli")
+        s.add(rule)
+        intent.updated_at = datetime.now().astimezone()
+        s.flush()
+        audit(s, "cli", "intent.rule.add", "intent", intent.id, intent.application_slug, intent.tenant_id,
+              rule_id=rule.id, kind=args.kind)
+        print(rule.id)
+
+
+def cmd_feedback_list(args: argparse.Namespace) -> None:
+    with _session() as s:
+        q = (select(ClassificationFeedback, ClassificationResult.primary_intent)
+             .join(ClassificationResult, ClassificationResult.id == ClassificationFeedback.result_id)
+             .where(ClassificationFeedback.status == args.status).order_by(ClassificationFeedback.id).limit(args.limit))
+        if args.application:
+            q = q.where(ClassificationFeedback.application_slug == args.application)
+        for fb, predicted in s.execute(q):
+            print(f"{fb.id}\t{fb.application_slug}\t{fb.tenant_id}\tprevisto={predicted}\t"
+                  f"{'correto' if fb.is_correct else 'corrigido=' + ','.join(fb.correct_intents)}\t"
+                  f"{'com texto' if fb.message_text else 'sem texto'}")
+
+
+def cmd_feedback_review(args: argparse.Namespace) -> None:
+    """Curadoria humana. Com --promote, o texto (se enviado) vira exemplo da intenção corrigida no MESMO escopo
+    do tenant que enviou: nunca alimenta intenções globais automaticamente."""
+    with _session() as s, s.begin():
+        fb = s.get(ClassificationFeedback, args.feedback_id)
+        if fb is None:
+            sys.exit("feedback inexistente")
+        fb.status = "approved" if args.approve else "rejected"
+        fb.reviewed_by = args.reviewer
+        fb.reviewed_at = datetime.now().astimezone()
+        promoted = None
+        if args.approve and args.promote:
+            if not fb.message_text or len(fb.correct_intents) != 1:
+                sys.exit("--promote exige texto enviado e exatamente uma intenção corrigida")
+            intent = s.scalar(select(IntentRow).where(
+                IntentRow.slug == fb.correct_intents[0], IntentRow.scope == "tenant",
+                IntentRow.application_slug == fb.application_slug, IntentRow.tenant_id == fb.tenant_id))
+            if intent is None:
+                sys.exit("o tenant não tem intenção própria com esse slug; crie-a antes (pela API) para promover")
+            ex = IntentExampleRow(intent_id=intent.id, text=fb.message_text[:500], source="feedback",
+                                  created_by=f"cli:{args.reviewer}")
+            s.add(ex)
+            intent.updated_at = datetime.now().astimezone()
+            s.flush()
+            promoted = ex.id
+        audit(s, "cli", "classification.feedback.review", "classification_feedback", fb.id, fb.application_slug,
+              fb.tenant_id, status=fb.status, reviewer=args.reviewer, promoted_example=promoted)
+    print(f"feedback {args.feedback_id}: {'aprovado' if args.approve else 'rejeitado'}"
+          + (f", exemplo {promoted}" if promoted else ""))
+
+
+def cmd_export_feedback(args: argparse.Namespace) -> None:
+    """Exporta feedback APROVADO com texto em JSONL (stdout) para treinamento supervisionado futuro."""
+    with _session() as s:
+        q = (select(ClassificationFeedback).where(ClassificationFeedback.status == "approved",
+                                                  ClassificationFeedback.message_text.is_not(None))
+             .order_by(ClassificationFeedback.id))
+        if args.application:
+            q = q.where(ClassificationFeedback.application_slug == args.application)
+        for fb in s.scalars(q):
+            result = s.get(ClassificationResult, fb.result_id)
+            labels = fb.correct_intents if not fb.is_correct else [result.primary_intent if result else None]
+            print(json.dumps({"feedback_id": fb.id, "application": fb.application_slug, "tenant_id": fb.tenant_id,
+                              "channel": result.channel if result else None, "text": fb.message_text,
+                              "labels": labels}, ensure_ascii=False))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="vetorml.cli")
     sub = parser.add_subparsers(required=True)
@@ -259,6 +374,37 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("queue-status").set_defaults(func=cmd_queue_status)
 
     sub.add_parser("list-clients").set_defaults(func=cmd_list_clients)
+
+    p = sub.add_parser("list-intents")
+    p.add_argument("--application")
+    p.set_defaults(func=cmd_list_intents)
+
+    p = sub.add_parser("add-intent-rule")
+    p.add_argument("intent_id", type=int)
+    p.add_argument("pattern")
+    p.add_argument("--kind", choices=("keyword", "regex"), default="keyword")
+    p.add_argument("--weight", type=float, default=0.7)
+    p.add_argument("--negatable", action="store_true")
+    p.set_defaults(func=cmd_add_intent_rule)
+
+    p = sub.add_parser("feedback-list")
+    p.add_argument("--status", choices=("pending", "approved", "rejected"), default="pending")
+    p.add_argument("--application")
+    p.add_argument("--limit", type=int, default=100)
+    p.set_defaults(func=cmd_feedback_list)
+
+    p = sub.add_parser("feedback-review")
+    p.add_argument("feedback_id", type=int)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--approve", action="store_true")
+    g.add_argument("--reject", action="store_true")
+    p.add_argument("--promote", action="store_true", help="aprovado + texto: vira exemplo da intenção do tenant")
+    p.add_argument("--reviewer", required=True)
+    p.set_defaults(func=cmd_feedback_review)
+
+    p = sub.add_parser("export-feedback")
+    p.add_argument("--application")
+    p.set_defaults(func=cmd_export_feedback)
 
     for name, func in (("disable-client", cmd_disable_client), ("delete-client", cmd_delete_client)):
         p = sub.add_parser(name)
