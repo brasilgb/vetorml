@@ -1,0 +1,5 @@
+secrets/*
+!secrets/.gitkeep
+.env
+__pycache__/
+.pytest_cache/

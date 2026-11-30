@@ -1,0 +1,105 @@
+# VetorML — projeto Compose separado da infra-abrasil (não altera o docker-compose.yml global).
+# Uso: docker compose --env-file .env <comando>   (a partir de gateway/vetorml)
+name: vetorml
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=16m"]
+
+x-db-env: &db-env
+  VETORML_DB_HOST: db
+  VETORML_DB_PORT: "5432"
+  VETORML_DB_NAME: vetorml
+  VETORML_DB_CONNECT_TIMEOUT_S: ${VETORML_DB_CONNECT_TIMEOUT_S:-3}
+  VETORML_DB_STATEMENT_TIMEOUT_MS: ${VETORML_DB_STATEMENT_TIMEOUT_MS:-5000}
+  VETORML_LOG_LEVEL: ${VETORML_LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.0-pg17@sha256:40b404964359299eefdd5f8518facf1886c562848cf4de13b6eaf91cb70c2b87
+    restart: unless-stopped
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=peer"
+    command: ["postgres", "-c", "shared_buffers=${VETORML_DB_SHARED_BUFFERS:-256MB}", "-c", "max_connections=${VETORML_DB_MAX_CONNECTIONS:-50}", "-c", "log_min_duration_statement=1000"]
+    secrets: [postgres_password, vetorml_migrator_password, vetorml_api_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    cpus: ${VETORML_DB_CPUS:-1.0}
+    mem_limit: ${VETORML_DB_MEMORY:-1g}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vetorml -h 127.0.0.1 -q"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging: *logging
+
+  # Uso pontual: docker compose --env-file .env run --rm migrate [alembic upgrade head | python -m vetorml.cli ...]
+  migrate:
+    image: vetorml-api:${VETORML_TAG:?defina VETORML_TAG no .env}
+    profiles: [tools]
+    build: {context: ., target: runtime}
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *db-env
+      VETORML_DB_USER: vetorml_migrator
+      VETORML_DB_PASSWORD_FILE: /run/secrets/vetorml_migrator_password
+      VETORML_API_ROLE: vetorml_api
+    secrets: [vetorml_migrator_password]
+    depends_on: {db: {condition: service_healthy}}
+    networks: [internal]
+    <<: *hardening
+    logging: *logging
+
+  api:
+    image: vetorml-api:${VETORML_TAG:?defina VETORML_TAG no .env}
+    build: {context: ., target: runtime}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      <<: *db-env
+      VETORML_DB_USER: vetorml_api
+      VETORML_DB_PASSWORD_FILE: /run/secrets/vetorml_api_password
+      VETORML_DB_POOL_SIZE: ${VETORML_DB_POOL_SIZE:-5}
+      VETORML_DB_MAX_OVERFLOW: ${VETORML_DB_MAX_OVERFLOW:-5}
+      VETORML_API_WORKERS: ${VETORML_API_WORKERS:-1}
+      VETORML_API_MAX_CONCURRENCY: ${VETORML_API_MAX_CONCURRENCY:-32}
+    secrets: [vetorml_api_password]
+    depends_on: {db: {condition: service_healthy}}
+    # Sem "ports": a API só é alcançável pela rede da infra (vetorml-api:8000) e não tem rota no proxy.
+    networks:
+      internal: {}
+      infra:
+        aliases: [vetorml-api]
+    cpus: ${VETORML_API_CPUS:-1.0}
+    mem_limit: ${VETORML_API_MEMORY:-512m}
+    <<: *hardening
+    logging: *logging
+
+networks:
+  internal:
+    internal: true
+  infra:
+    external: true
+    name: infra-abrasil-network
+
+volumes:
+  pgdata:
+    name: vetorml_pgdata
+
+secrets:
+  postgres_password: {file: ./secrets/postgres_password}
+  vetorml_migrator_password: {file: ./secrets/vetorml_migrator_password}
+  vetorml_api_password: {file: ./secrets/vetorml_api_password}
