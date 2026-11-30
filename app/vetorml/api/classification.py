@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -22,6 +22,7 @@ from vetorml.classification import service
 from vetorml.classification.catalog import UNKNOWN_SLUG
 from vetorml.classification.classifiers import TextEmbedder
 from vetorml.classification.engine import classify
+from vetorml.classification.supervised import load_verified
 from vetorml.classification.text import normalize
 from vetorml.config import get_settings
 from vetorml.db import get_session
@@ -92,7 +93,7 @@ class ClassifyOut(BaseModel):
     unknown: bool
     needs_review: bool
     review_reasons: list[str] = Field(description="unknown_intent, low_score, ambiguous, sensitive_intent, "
-                                                  "context_dependent, degraded")
+                                                  "context_dependent, classifier_conflict, degraded")
     classifier_version: str
     catalog_revision: str
     candidates: list[CandidateOut]
@@ -181,9 +182,11 @@ class IntentOut(BaseModel):
 
 class FeedbackIn(BaseModel):
     trace_id: uuid.UUID
+    decision_trace_id: uuid.UUID | None = None
     is_correct: bool
     correct_intents: list[Annotated[str, Field(pattern=SLUG_PATTERN)]] = Field(default_factory=list, max_length=5)
     comment: str | None = Field(default=None, max_length=500)
+    expected_outcome: str | None = Field(default=None, max_length=500)
     message_text: str | None = Field(
         default=None, max_length=2000,
         description="Opcional (opt-in): texto para curadoria futura. Envie só se a política de dados permitir.")
@@ -210,6 +213,7 @@ class ResultOut(BaseModel):
     review_reasons: list[str]
     degraded: bool
     classifier_version_id: int
+    supervised_version: str | None
     catalog_revision: str
     message_chars: int
     created_at: datetime
@@ -254,8 +258,17 @@ def classify_scoped(body: ClassifyIn, scope: Scope, session: Session) -> Classif
         raise HTTPException(status_code=503, detail="Classificador indisponível.") from exc
     catalog = service.load_catalog(session, scope, body.channel, set(body.intents) if body.intents else None)
     embedder, expected = _embedder()
+    settings = get_settings()
+    supervised = None
+    if settings.supervised_artifact or settings.supervised_sha256:
+        try:
+            supervised = load_verified(settings.supervised_artifact, settings.supervised_sha256 or "", embedder)
+        except (OSError, AttributeError, TypeError, ValueError, KeyError) as exc:
+            logger.error("artefato supervisionado indisponível", extra={"fields": {"error_type": type(exc).__name__}})
+    enabled = bool(settings.supervised_artifact or settings.supervised_sha256)
     outcome = classify(catalog, body.message, body.channel, [c.text for c in body.context], embedder, thresholds,
-                       emb_cfg["low"], emb_cfg["high"], expected)
+                       emb_cfg["low"], emb_cfg["high"], expected, supervised,
+                       supervised_unavailable=enabled and supervised is None)
     total_ms = round((time.perf_counter() - started) * 1000, 1)
     row = service.store_result(session, scope, outcome, version, body.message, body.channel, len(body.context),
                                body.external_ref, total_ms)
@@ -272,7 +285,7 @@ def classify_scoped(body: ClassifyIn, scope: Scope, session: Session) -> Classif
         trace_id=row.trace_id, primary_intent=primary,
         secondary_intents=[score_of(c.slug, c.score) for c in d.secondary], category=primary.category,
         score=d.primary_score, method=d.method, unknown=d.unknown, needs_review=d.needs_review,
-        review_reasons=d.review_reasons, classifier_version=f"{version.name}@{version.version}",
+        review_reasons=d.review_reasons, classifier_version=f"{version.name}@{outcome.supervised_version or version.version}",
         catalog_revision=catalog.revision,
         candidates=[CandidateOut(slug=c.slug, score=c.score, contributions=c.contributions) for c in d.candidates],
         timings_ms={**outcome.timings_ms, "total": total_ms},
@@ -298,7 +311,8 @@ def get_result(trace_id: uuid.UUID, scope: ReadScope, session: DbSession) -> Res
                      primary_intent=row.primary_intent, category=row.category, score=row.score,
                      secondary=row.secondary, method=row.method, unknown=row.unknown, needs_review=row.needs_review,
                      review_reasons=row.review_reasons, degraded=row.degraded,
-                     classifier_version_id=row.classifier_version_id, catalog_revision=row.catalog_revision,
+                     classifier_version_id=row.classifier_version_id, supervised_version=row.supervised_version,
+                     catalog_revision=row.catalog_revision,
                      message_chars=row.message_chars, created_at=row.created_at)
 
 
@@ -451,15 +465,29 @@ def add_feedback(body: FeedbackIn, scope: FeedbackScope, session: DbSession) -> 
         ClassificationResult.tenant_id == scope.tenant_id))
     if result is None:
         raise service.not_found()
+    if body.decision_trace_id is not None:
+        if not scope.can("decisions:read"):
+            raise HTTPException(status_code=403, detail="Permissão necessária: decisions:read.")
+        linked = session.scalar(text("""
+            SELECT 1 FROM vetorml.decisions
+            WHERE trace_id = :decision AND classification_trace_id = :classification
+                AND application_slug = :app AND tenant_id = :tenant
+        """), {"decision": body.decision_trace_id, "classification": result.trace_id,
+               "app": scope.application, "tenant": scope.tenant_id})
+        if linked is None:
+            raise service.not_found()
     if not body.is_correct and body.correct_intents:
         known = set(service.load_catalog(session, scope, result.channel).intents)
         unknown = sorted(set(body.correct_intents) - known)
         if unknown:
             raise HTTPException(status_code=422, detail=f"Intenções fora do catálogo: {', '.join(unknown)}.")
+    corrected = [] if body.is_correct else list(dict.fromkeys(body.correct_intents))
     fb = ClassificationFeedback(
         result_id=result.id, client_id=scope.principal.client_id, application_slug=scope.application,
-        tenant_id=scope.tenant_id, is_correct=body.is_correct,
-        correct_intents=[] if body.is_correct else list(dict.fromkeys(body.correct_intents)), comment=body.comment,
+        tenant_id=scope.tenant_id, is_correct=body.is_correct, decision_trace_id=body.decision_trace_id,
+        correct_intents=corrected, corrected_primary=corrected[0] if corrected else None,
+        corrected_secondary=corrected[1:], expected_outcome=body.expected_outcome,
+        source="authenticated_api", source_reliability="unverified", comment=body.comment,
         message_text=body.message_text, created_by=scope.principal.client_name)
     session.add(fb)
     session.flush()

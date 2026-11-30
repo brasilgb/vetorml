@@ -276,10 +276,16 @@ def cmd_feedback_review(args: argparse.Namespace) -> None:
     """Curadoria humana. Com --promote, o texto (se enviado) vira exemplo da intenção corrigida no MESMO escopo
     do tenant que enviou: nunca alimenta intenções globais automaticamente."""
     with _session() as s, s.begin():
-        fb = s.get(ClassificationFeedback, args.feedback_id)
+        fb = s.get(ClassificationFeedback, args.feedback_id, with_for_update=True)
         if fb is None:
             sys.exit("feedback inexistente")
-        fb.status = "approved" if args.approve else "rejected"
+        if args.incorporate and (fb.status != "approved" or fb.source_reliability != "verified"):
+            sys.exit("incorporação exige aprovação e verificação anteriores")
+        if fb.status == "incorporated":
+            sys.exit("feedback já incorporado")
+        fb.status = "incorporated" if args.incorporate else ("approved" if args.approve else "rejected")
+        if args.approve:
+            fb.source_reliability = "verified"
         fb.reviewed_by = args.reviewer
         fb.reviewed_at = datetime.now().astimezone()
         promoted = None
@@ -299,18 +305,18 @@ def cmd_feedback_review(args: argparse.Namespace) -> None:
             promoted = ex.id
         audit(s, "cli", "classification.feedback.review", "classification_feedback", fb.id, fb.application_slug,
               fb.tenant_id, status=fb.status, reviewer=args.reviewer, promoted_example=promoted)
-    print(f"feedback {args.feedback_id}: {'aprovado' if args.approve else 'rejeitado'}"
-          + (f", exemplo {promoted}" if promoted else ""))
+        status = fb.status
+    print(f"feedback {args.feedback_id}: {status}" + (f", exemplo {promoted}" if promoted else ""))
 
 
 def cmd_export_feedback(args: argparse.Namespace) -> None:
-    """Exporta feedback APROVADO com texto em JSONL (stdout) para treinamento supervisionado futuro."""
+    """Exporta feedback verificado de um único escopo para curadoria offline."""
     with _session() as s:
-        q = (select(ClassificationFeedback).where(ClassificationFeedback.status == "approved",
-                                                  ClassificationFeedback.message_text.is_not(None))
-             .order_by(ClassificationFeedback.id))
-        if args.application:
-            q = q.where(ClassificationFeedback.application_slug == args.application)
+        q = select(ClassificationFeedback).where(
+            ClassificationFeedback.status == "approved", ClassificationFeedback.source_reliability == "verified",
+            ClassificationFeedback.message_text.is_not(None), ClassificationFeedback.application_slug == args.application,
+            ClassificationFeedback.tenant_id == args.tenant,
+        ).order_by(ClassificationFeedback.id)
         for fb in s.scalars(q):
             result = s.get(ClassificationResult, fb.result_id)
             labels = fb.correct_intents if not fb.is_correct else [result.primary_intent if result else None]
@@ -388,7 +394,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_add_intent_rule)
 
     p = sub.add_parser("feedback-list")
-    p.add_argument("--status", choices=("pending", "approved", "rejected"), default="pending")
+    p.add_argument("--status", choices=("pending", "approved", "rejected", "incorporated"), default="pending")
     p.add_argument("--application")
     p.add_argument("--limit", type=int, default=100)
     p.set_defaults(func=cmd_feedback_list)
@@ -398,12 +404,14 @@ def main(argv: list[str] | None = None) -> None:
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--approve", action="store_true")
     g.add_argument("--reject", action="store_true")
+    g.add_argument("--incorporate", action="store_true")
     p.add_argument("--promote", action="store_true", help="aprovado + texto: vira exemplo da intenção do tenant")
     p.add_argument("--reviewer", required=True)
     p.set_defaults(func=cmd_feedback_review)
 
     p = sub.add_parser("export-feedback")
-    p.add_argument("--application")
+    p.add_argument("--application", required=True)
+    p.add_argument("--tenant", required=True)
     p.set_defaults(func=cmd_export_feedback)
 
     for name, func in (("disable-client", cmd_disable_client), ("delete-client", cmd_delete_client)):

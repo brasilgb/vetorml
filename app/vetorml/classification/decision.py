@@ -116,3 +116,31 @@ def decide(candidates: list[Candidate], catalog: Catalog, t: Thresholds, degrade
     if method == "context":
         reasons.append("context_dependent")
     return Decision(primary.slug, primary.score, secondary, candidates[:5], method, False, bool(reasons), reasons)
+
+
+def decide_supervised(scores: Signals, catalog: Catalog, policy: dict[str, float],
+                      baseline: list[Candidate], degraded: bool) -> Decision:
+    ranked = sorted(
+        (Candidate(slug, score, {"supervised": score}) for slug, score in scores.scores.items()
+         if slug != UNKNOWN_SLUG),
+        key=lambda item: (-item.score, item.slug),
+    )
+    unknown = scores.scores.get(UNKNOWN_SLUG, 0.0)
+    if not ranked or ranked[0].score < policy["primary"] or unknown >= ranked[0].score:
+        return Decision(UNKNOWN_SLUG, unknown, [], ranked[:5], "supervised", True, True,
+                        ["unknown_intent"] + (["degraded"] if degraded else []))
+    primary, *alternatives = ranked
+    secondary = [item for item in alternatives if item.score >= policy["secondary"]][:3]
+    reasons = []
+    if primary.score < policy["review"]:
+        reasons.append("low_score")
+    if primary.score - max(unknown, alternatives[0].score if alternatives else 0) < policy["margin"]:
+        reasons.append("ambiguous")
+    if baseline and baseline[0].slug != primary.slug and baseline[0].contributions.get("rules", 0) >= 0.6:
+        reasons.append("classifier_conflict")
+    sensitive = {"problema_financeiro", "mensagem_irrelevante", "possivel_spam"}
+    if any(item.slug in sensitive or catalog.intents[item.slug].review_always for item in [primary, *secondary]):
+        reasons.append("sensitive_intent")
+    if degraded:
+        reasons.append("degraded")
+    return Decision(primary.slug, primary.score, secondary, ranked[:5], "supervised", False, bool(reasons), reasons)

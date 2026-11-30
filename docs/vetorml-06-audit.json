@@ -1,0 +1,836 @@
+[
+  {
+    "case": 1,
+    "text": "Dá pra cotar a instalação em três salas?",
+    "expected": "solicitacao_orcamento",
+    "actual": "duvida_produto",
+    "unknown": false,
+    "review_reasons": [
+      "low_score"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "o esperado atingiu o limiar, mas perdeu na priorização ou pontuação"
+    ],
+    "candidates": [
+      {
+        "slug": "duvida_produto",
+        "score": 0.4947,
+        "signals": {
+          "keywords": 0.28,
+          "embeddings": 0.2982
+        }
+      },
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.4597,
+        "signals": {
+          "embeddings": 0.4597
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.4041,
+        "signals": {
+          "embeddings": 0.4041
+        }
+      },
+      {
+        "slug": "solicitacao_demonstracao",
+        "score": 0.3848,
+        "signals": {
+          "embeddings": 0.3848
+        }
+      },
+      {
+        "slug": "consulta_preco",
+        "score": 0.3716,
+        "signals": {
+          "embeddings": 0.3716
+        }
+      }
+    ]
+  },
+  {
+    "case": 5,
+    "text": "Se rolar parcelamento eu fecho hoje",
+    "expected": "interesse_comercial",
+    "actual": "mensagem_promocional",
+    "unknown": false,
+    "review_reasons": [
+      "low_score",
+      "sensitive_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.4717,
+        "signals": {
+          "embeddings": 0.4717
+        }
+      },
+      {
+        "slug": "possivel_spam",
+        "score": 0.4614,
+        "signals": {
+          "embeddings": 0.4614
+        }
+      },
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.4558,
+        "signals": {
+          "embeddings": 0.4558
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.4432,
+        "signals": {
+          "embeddings": 0.4432
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.4179,
+        "signals": {
+          "embeddings": 0.4179
+        }
+      }
+    ]
+  },
+  {
+    "case": 7,
+    "text": "O plano básico deixa exportar relatórios em CSV?",
+    "expected": "duvida_produto",
+    "actual": "intencao_desconhecida",
+    "unknown": true,
+    "review_reasons": [
+      "unknown_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "abstenção do motor",
+      "sinais do esperado abaixo do limiar primário"
+    ],
+    "candidates": [
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.2163,
+        "signals": {
+          "embeddings": 0.2163
+        }
+      },
+      {
+        "slug": "consulta_preco",
+        "score": 0.2137,
+        "signals": {
+          "embeddings": 0.2137
+        }
+      },
+      {
+        "slug": "solicitacao_demonstracao",
+        "score": 0.1862,
+        "signals": {
+          "embeddings": 0.1862
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.1369,
+        "signals": {
+          "embeddings": 0.1369
+        }
+      },
+      {
+        "slug": "duvida_produto",
+        "score": 0.1335,
+        "signals": {
+          "embeddings": 0.1335
+        }
+      }
+    ]
+  },
+  {
+    "case": 8,
+    "text": "Que tipos de arquivo o produto aceita?",
+    "expected": "duvida_produto",
+    "actual": "intencao_desconhecida",
+    "unknown": true,
+    "review_reasons": [
+      "unknown_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "abstenção do motor",
+      "sinais do esperado abaixo do limiar primário"
+    ],
+    "candidates": [
+      {
+        "slug": "duvida_produto",
+        "score": 0.3259,
+        "signals": {
+          "embeddings": 0.3259
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.1833,
+        "signals": {
+          "embeddings": 0.1833
+        }
+      },
+      {
+        "slug": "consulta_preco",
+        "score": 0.1793,
+        "signals": {
+          "embeddings": 0.1793
+        }
+      },
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.1768,
+        "signals": {
+          "embeddings": 0.1768
+        }
+      },
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.1426,
+        "signals": {
+          "embeddings": 0.1426
+        }
+      }
+    ]
+  },
+  {
+    "case": 12,
+    "text": "Não quero cancelar, só preciso de ajuda com o login",
+    "expected": "suporte_tecnico",
+    "actual": "solicitacao_cancelamento",
+    "unknown": false,
+    "review_reasons": [
+      "sensitive_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "o esperado atingiu o limiar, mas perdeu na priorização ou pontuação"
+    ],
+    "candidates": [
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.6961,
+        "signals": {
+          "embeddings": 0.6961
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.5783,
+        "signals": {
+          "embeddings": 0.5783
+        }
+      },
+      {
+        "slug": "reclamacao",
+        "score": 0.5701,
+        "signals": {
+          "embeddings": 0.5701
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.494,
+        "signals": {
+          "embeddings": 0.494
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.4852,
+        "signals": {
+          "embeddings": 0.4852
+        }
+      }
+    ]
+  },
+  {
+    "case": 15,
+    "text": "Prometeram entregar ontem, nada chegou e ninguém responde",
+    "expected": "reclamacao",
+    "actual": "intencao_desconhecida",
+    "unknown": true,
+    "review_reasons": [
+      "unknown_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "abstenção do motor",
+      "sinais do esperado abaixo do limiar primário"
+    ],
+    "candidates": [
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.4408,
+        "signals": {
+          "embeddings": 0.4408
+        }
+      },
+      {
+        "slug": "reclamacao",
+        "score": 0.4098,
+        "signals": {
+          "embeddings": 0.4098
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.3656,
+        "signals": {
+          "embeddings": 0.3656
+        }
+      },
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.3396,
+        "signals": {
+          "embeddings": 0.3396
+        }
+      },
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.323,
+        "signals": {
+          "embeddings": 0.323
+        }
+      }
+    ]
+  },
+  {
+    "case": 17,
+    "text": "Olá, trabalhamos com manutenção de ar-condicionado e temos uma oferta de inauguração",
+    "expected": "mensagem_promocional",
+    "actual": "solicitacao_orcamento",
+    "unknown": false,
+    "review_reasons": [
+      "low_score"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "saudacao",
+        "score": 0.9217,
+        "signals": {
+          "rules": 0.72,
+          "keywords": 0.6,
+          "embeddings": 0.3009
+        }
+      },
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.534,
+        "signals": {
+          "embeddings": 0.534
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.5317,
+        "signals": {
+          "embeddings": 0.5317
+        }
+      },
+      {
+        "slug": "solicitacao_demonstracao",
+        "score": 0.498,
+        "signals": {
+          "embeddings": 0.498
+        }
+      },
+      {
+        "slug": "atendimento_humano",
+        "score": 0.4734,
+        "signals": {
+          "embeddings": 0.4734
+        }
+      }
+    ]
+  },
+  {
+    "case": 18,
+    "text": "Temos desconto no nosso plano anual para parceiros",
+    "expected": "mensagem_promocional",
+    "actual": "interesse_comercial",
+    "unknown": false,
+    "review_reasons": [
+      "low_score",
+      "ambiguous"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "o esperado atingiu o limiar, mas perdeu na priorização ou pontuação"
+    ],
+    "candidates": [
+      {
+        "slug": "interesse_comercial",
+        "score": 0.5654,
+        "signals": {
+          "embeddings": 0.5654
+        }
+      },
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.5531,
+        "signals": {
+          "embeddings": 0.5531
+        }
+      },
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.4921,
+        "signals": {
+          "embeddings": 0.4921
+        }
+      },
+      {
+        "slug": "consulta_preco",
+        "score": 0.4577,
+        "signals": {
+          "embeddings": 0.4577
+        }
+      },
+      {
+        "slug": "possivel_spam",
+        "score": 0.437,
+        "signals": {
+          "embeddings": 0.437
+        }
+      }
+    ]
+  },
+  {
+    "case": 22,
+    "text": "Foi mal, mensagem era pro grupo do condomínio",
+    "expected": "mensagem_irrelevante",
+    "actual": "reclamacao",
+    "unknown": false,
+    "review_reasons": [
+      "low_score",
+      "sensitive_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "sinais do esperado abaixo do limiar primário"
+    ],
+    "candidates": [
+      {
+        "slug": "reclamacao",
+        "score": 0.4844,
+        "signals": {
+          "embeddings": 0.4844
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.4181,
+        "signals": {
+          "embeddings": 0.4181
+        }
+      },
+      {
+        "slug": "mensagem_irrelevante",
+        "score": 0.3989,
+        "signals": {
+          "embeddings": 0.3989
+        }
+      },
+      {
+        "slug": "atendimento_humano",
+        "score": 0.3884,
+        "signals": {
+          "embeddings": 0.3884
+        }
+      },
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.3842,
+        "signals": {
+          "embeddings": 0.3842
+        }
+      }
+    ]
+  },
+  {
+    "case": 23,
+    "text": "Oi vó, chego às oito. Opa, número errado",
+    "expected": "mensagem_irrelevante",
+    "actual": "saudacao",
+    "unknown": false,
+    "review_reasons": [],
+    "missing_secondary": [],
+    "diagnosis": [
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "saudacao",
+        "score": 0.9517,
+        "signals": {
+          "rules": 0.72,
+          "keywords": 0.72,
+          "embeddings": 0.3836
+        }
+      },
+      {
+        "slug": "despedida",
+        "score": 0.4035,
+        "signals": {
+          "embeddings": 0.4035
+        }
+      },
+      {
+        "slug": "reclamacao",
+        "score": 0.3685,
+        "signals": {
+          "embeddings": 0.3685
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.3604,
+        "signals": {
+          "embeddings": 0.3604
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.3329,
+        "signals": {
+          "embeddings": 0.3329
+        }
+      }
+    ]
+  },
+  {
+    "case": 24,
+    "text": "Ignora meu áudio, mandei no contato errado",
+    "expected": "mensagem_irrelevante",
+    "actual": "reclamacao",
+    "unknown": false,
+    "review_reasons": [
+      "low_score",
+      "sensitive_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "reclamacao",
+        "score": 0.5282,
+        "signals": {
+          "embeddings": 0.5282
+        }
+      },
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.4913,
+        "signals": {
+          "embeddings": 0.4913
+        }
+      },
+      {
+        "slug": "possivel_spam",
+        "score": 0.4742,
+        "signals": {
+          "embeddings": 0.4742
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.4732,
+        "signals": {
+          "embeddings": 0.4732
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.4175,
+        "signals": {
+          "embeddings": 0.4175
+        }
+      }
+    ]
+  },
+  {
+    "case": 25,
+    "text": "Sobre aquilo de ontem... será?",
+    "expected": "intencao_desconhecida",
+    "actual": "intencao_desconhecida",
+    "unknown": true,
+    "review_reasons": [
+      "unknown_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "abstenção do motor",
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "despedida",
+        "score": 0.4343,
+        "signals": {
+          "embeddings": 0.4343
+        }
+      },
+      {
+        "slug": "saudacao",
+        "score": 0.4265,
+        "signals": {
+          "embeddings": 0.4265
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.3575,
+        "signals": {
+          "embeddings": 0.3575
+        }
+      },
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.3484,
+        "signals": {
+          "embeddings": 0.3484
+        }
+      },
+      {
+        "slug": "consulta_preco",
+        "score": 0.3423,
+        "signals": {
+          "embeddings": 0.3423
+        }
+      }
+    ]
+  },
+  {
+    "case": 26,
+    "text": "É tipo assim mas depende, sabe",
+    "expected": "intencao_desconhecida",
+    "actual": "despedida",
+    "unknown": false,
+    "review_reasons": [
+      "low_score"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "despedida",
+        "score": 0.508,
+        "signals": {
+          "embeddings": 0.508
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.3885,
+        "signals": {
+          "embeddings": 0.3885
+        }
+      },
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.3696,
+        "signals": {
+          "embeddings": 0.3696
+        }
+      },
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.3343,
+        "signals": {
+          "embeddings": 0.3343
+        }
+      },
+      {
+        "slug": "possivel_spam",
+        "score": 0.3199,
+        "signals": {
+          "embeddings": 0.3199
+        }
+      }
+    ]
+  },
+  {
+    "case": 27,
+    "text": "Não quero comprar hoje. Talvez depois.",
+    "expected": "intencao_desconhecida",
+    "actual": "solicitacao_cancelamento",
+    "unknown": false,
+    "review_reasons": [
+      "low_score",
+      "ambiguous",
+      "sensitive_intent"
+    ],
+    "missing_secondary": [],
+    "diagnosis": [
+      "rótulo esperado abaixo dos cinco candidatos registrados ou sem sinal"
+    ],
+    "candidates": [
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.507,
+        "signals": {
+          "embeddings": 0.507
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.5057,
+        "signals": {
+          "embeddings": 0.5057
+        }
+      },
+      {
+        "slug": "mensagem_promocional",
+        "score": 0.4921,
+        "signals": {
+          "embeddings": 0.4921
+        }
+      },
+      {
+        "slug": "reclamacao",
+        "score": 0.4875,
+        "signals": {
+          "embeddings": 0.4875
+        }
+      },
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.4562,
+        "signals": {
+          "embeddings": 0.4562
+        }
+      }
+    ]
+  },
+  {
+    "case": 28,
+    "text": "Quero orçamento para duas licenças e também saber se exporta CSV",
+    "expected": "solicitacao_orcamento",
+    "actual": "solicitacao_orcamento",
+    "unknown": false,
+    "review_reasons": [],
+    "missing_secondary": [
+      "duvida_produto"
+    ],
+    "diagnosis": [
+      "intenção secundária ausente no resultado"
+    ],
+    "candidates": [
+      {
+        "slug": "solicitacao_orcamento",
+        "score": 0.8667,
+        "signals": {
+          "keywords": 0.72,
+          "embeddings": 0.5241
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.4539,
+        "signals": {
+          "embeddings": 0.4539
+        }
+      },
+      {
+        "slug": "solicitacao_demonstracao",
+        "score": 0.4092,
+        "signals": {
+          "embeddings": 0.4092
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.3543,
+        "signals": {
+          "embeddings": 0.3543
+        }
+      },
+      {
+        "slug": "consulta_preco",
+        "score": 0.3404,
+        "signals": {
+          "embeddings": 0.3404
+        }
+      }
+    ]
+  },
+  {
+    "case": 29,
+    "text": "O aplicativo trava ao abrir e quero registrar reclamação pelo atraso",
+    "expected": "suporte_tecnico",
+    "actual": "reclamacao",
+    "unknown": false,
+    "review_reasons": [
+      "sensitive_intent"
+    ],
+    "missing_secondary": [
+      "reclamacao"
+    ],
+    "diagnosis": [
+      "sinais do esperado abaixo do limiar primário",
+      "intenção secundária ausente no resultado"
+    ],
+    "candidates": [
+      {
+        "slug": "reclamacao",
+        "score": 0.7988,
+        "signals": {
+          "keywords": 0.68,
+          "embeddings": 0.3714
+        }
+      },
+      {
+        "slug": "suporte_tecnico",
+        "score": 0.4338,
+        "signals": {
+          "embeddings": 0.4338
+        }
+      },
+      {
+        "slug": "problema_financeiro",
+        "score": 0.4337,
+        "signals": {
+          "embeddings": 0.4337
+        }
+      },
+      {
+        "slug": "solicitacao_cancelamento",
+        "score": 0.3271,
+        "signals": {
+          "embeddings": 0.3271
+        }
+      },
+      {
+        "slug": "interesse_comercial",
+        "score": 0.3179,
+        "signals": {
+          "embeddings": 0.3179
+        }
+      }
+    ]
+  }
+]

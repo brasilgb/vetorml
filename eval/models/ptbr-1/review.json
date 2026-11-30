@@ -1,0 +1,9 @@
+{
+  "version": "ptbr-1",
+  "status": "rejected",
+  "reviewer": "codex",
+  "reason": "Metas de classificação não atingidas no teste congelado",
+  "reviewed_at": "2026-11-30T22:59:56.664666+00:00",
+  "artifact_sha256": "e80ea72982a698deb91766017f121eba510878070d5eb0aa85eb6087af5c623c",
+  "manifest_sha256": "84365f1b26a4c8e0976de3153f8fff83c1e1537260a887b913b7c202be9835af"
+}

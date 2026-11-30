@@ -141,7 +141,7 @@ def store_result(session: Session, scope: Scope, outcome: Outcome, version: Clas
         secondary=[{"slug": c.slug, "score": c.score} for c in d.secondary],
         candidates=[{"slug": c.slug, "score": c.score, "contributions": c.contributions} for c in d.candidates],
         method=d.method, unknown=d.unknown, needs_review=d.needs_review, review_reasons=d.review_reasons,
-        degraded=outcome.degraded, classifier_version_id=version.id, catalog_revision=outcome.catalog.revision,
+        degraded=outcome.degraded, classifier_version_id=version.id, supervised_version=outcome.supervised_version, catalog_revision=outcome.catalog.revision,
         duration_ms=duration_ms)
     session.add(row)
     return row

@@ -41,3 +41,4 @@ def test_downgrade_and_upgrade_roundtrip(knowledge: dict[str, int]) -> None:
         assert c.execute(text("SELECT name FROM vetorml.embedding_models WHERE active")).scalar() == "multilingual-e5-small"
         assert c.execute(text("SELECT count(*) FROM vetorml.intents WHERE scope = 'global'")).scalar() == 16
         assert c.execute(text("SELECT version FROM vetorml.classifier_versions WHERE active")).scalar() == "1.0.0"
+        assert c.scalar(text("SELECT version_num FROM vetorml.alembic_version")) == "0005_supervised_feedback"

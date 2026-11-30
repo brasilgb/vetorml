@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, TimeoutError as DatabaseTimeout
 
 from vetorml import __version__
 from vetorml.api import classification, decisions, health, knowledge, scope
@@ -50,6 +51,12 @@ def create_app() -> FastAPI:
     )
 
     upload_limit = get_settings().max_upload_bytes + 256 * 1024
+
+    @app.exception_handler(OperationalError)
+    @app.exception_handler(DatabaseTimeout)
+    async def database_unavailable(_request: Request, exc: Exception) -> JSONResponse:
+        access_logger.warning("banco indisponível", extra={"fields": {"error_type": type(exc).__name__}})
+        return JSONResponse(status_code=503, content={"detail": "Banco temporariamente indisponível."})
 
     @app.middleware("http")
     async def body_limit(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

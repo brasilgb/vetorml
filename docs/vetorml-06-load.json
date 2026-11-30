@@ -1,0 +1,103 @@
+{
+  "model": "ptbr-1",
+  "api_idle_rss_mib": 599.01171875,
+  "phases": [
+    {
+      "concurrency": 1,
+      "requests": 100,
+      "statuses": {
+        "200": 100
+      },
+      "errors_fraction": 0.0,
+      "rps": 29.905091917117485,
+      "latency_ms": {
+        "p50": 31.647503026761115,
+        "p95": 41.06694707879796,
+        "p99": 50.04324527224552
+      },
+      "api_cpu_seconds": 2.7,
+      "api_cpu_cores_mean": 0.8074374817621721,
+      "api_rss_mib_max_sampled": 600.51953125,
+      "db_open_max_sampled": 1,
+      "db_busy_max_sampled": 1
+    },
+    {
+      "concurrency": 4,
+      "requests": 100,
+      "statuses": {
+        "200": 100
+      },
+      "errors_fraction": 0.0,
+      "rps": 35.866003882797635,
+      "latency_ms": {
+        "p50": 103.28223439864814,
+        "p95": 200.07020263001323,
+        "p99": 225.40754936635497
+      },
+      "api_cpu_seconds": 3.08,
+      "api_cpu_cores_mean": 1.1046729195901672,
+      "api_rss_mib_max_sampled": 606.15625,
+      "db_open_max_sampled": 4,
+      "db_busy_max_sampled": 4
+    },
+    {
+      "concurrency": 8,
+      "requests": 100,
+      "statuses": {
+        "200": 100
+      },
+      "errors_fraction": 0.0,
+      "rps": 37.903400006062526,
+      "latency_ms": {
+        "p50": 197.28006958030164,
+        "p95": 305.1586587331258,
+        "p99": 334.67515842523426
+      },
+      "api_cpu_seconds": 3.0699999999999985,
+      "api_cpu_cores_mean": 1.1636343801861189,
+      "api_rss_mib_max_sampled": 611.89453125,
+      "db_open_max_sampled": 8,
+      "db_busy_max_sampled": 8
+    },
+    {
+      "concurrency": 16,
+      "requests": 100,
+      "statuses": {
+        "200": 52,
+        "429": 48
+      },
+      "errors_fraction": 0.48,
+      "rps": 56.80323797839989,
+      "latency_ms": {
+        "p50": 235.2676580194384,
+        "p95": 536.2675537355244,
+        "p99": 597.9138286039237
+      },
+      "api_cpu_seconds": 1.9800000000000004,
+      "api_cpu_cores_mean": 1.1247041119723182,
+      "api_rss_mib_max_sampled": 619.7890625,
+      "db_open_max_sampled": 10,
+      "db_busy_max_sampled": 10
+    }
+  ],
+  "pool": {
+    "size": 5,
+    "max_overflow": 5
+  },
+  "availability": {
+    "before": {
+      "/health": 200,
+      "/ready": 200
+    },
+    "during": {
+      "/health": 200,
+      "/ready": 503
+    },
+    "after": {
+      "/health": 200,
+      "/ready": 200
+    },
+    "decide_during": 503,
+    "decide_after": 200
+  }
+}

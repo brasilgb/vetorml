@@ -3,7 +3,7 @@
 - RegexClassifier / KeywordClassifier: determinísticos, sem modelo. Vários acertos se combinam por noisy-OR.
 - EmbeddingClassifier: similaridade de cosseno com os exemplos da intenção (multilingual-e5-small já existente),
   convertida em sinal por uma rampa linear entre dois limiares. Similaridade NÃO é probabilidade.
-- SupervisedClassifier: contrato para modelos treinados no futuro (nenhuma implementação nesta etapa).
+- SupervisedClassifier: contrato para modelos treinados e versionados.
 """
 
 from __future__ import annotations
@@ -53,6 +53,7 @@ class SupervisedClassifier(Protocol):
 
     method: str
     version: str
+    policy: dict[str, float]
 
     def score(self, message: Message, catalog: Catalog) -> Signals: ...
 

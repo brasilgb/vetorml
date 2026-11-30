@@ -24,7 +24,7 @@ from vetorml.classification.classifiers import (
     SupervisedClassifier,
     TextEmbedder,
 )
-from vetorml.classification.decision import METHOD_WEIGHTS, Decision, Thresholds, combine, decide
+from vetorml.classification.decision import METHOD_WEIGHTS, Decision, Thresholds, combine, decide, decide_supervised
 
 ENGINE_NAME = "vetorml-intent"
 ENGINE_VERSION = "1.0.0"
@@ -61,7 +61,7 @@ def _context_signals(texts: list[str], channel: str, catalog: Catalog) -> Signal
 def classify(catalog: Catalog, text: str, channel: str, context: list[str] | None = None,
              embedder: TextEmbedder | None = None, thresholds: Thresholds | None = None,
              embedding_low: float = 0.82, embedding_high: float = 0.92, embeddings_expected: bool = True,
-             supervised: SupervisedClassifier | None = None) -> Outcome:
+             supervised: SupervisedClassifier | None = None, supervised_unavailable: bool = False) -> Outcome:
     t = thresholds or Thresholds()
     timings: dict[str, float] = {}
     message = Message.build(text, channel)
@@ -71,7 +71,7 @@ def classify(catalog: Catalog, text: str, channel: str, context: list[str] | Non
     signals: dict[str, Signals] = {c.method: c.score(message, catalog) for c in classifiers}
     timings["rules"] = round((time.perf_counter() - started) * 1000, 2)
 
-    degraded = False
+    degraded = supervised_unavailable
     similarities: dict[str, float] = {}
     if embedder is not None:
         started = time.perf_counter()
@@ -86,11 +86,20 @@ def classify(catalog: Catalog, text: str, channel: str, context: list[str] | Non
     elif embeddings_expected:
         degraded = True
 
-    if supervised is not None:
-        signals["supervised"] = supervised.score(message, catalog)
-
     ctx = _context_signals(context or [], channel, catalog)
     candidates = combine(signals, ctx, catalog, len(message.normalized.split()))
-    decision = decide(candidates, catalog, t, degraded=degraded)
-    return Outcome(decision, catalog, degraded, timings, similarities,
-                   supervised.version if supervised is not None else None)
+    supervised_version = None
+    decision = None
+    if supervised is not None:
+        started = time.perf_counter()
+        try:
+            decision = decide_supervised(supervised.score(message, catalog), catalog,
+                                         supervised.policy, candidates, degraded)
+            supervised_version = supervised.version
+        except Exception as exc:  # noqa: BLE001 - mantém o fallback em falhas do provedor
+            degraded = True
+            logger.error("supervisão indisponível", extra={"fields": {"error_type": type(exc).__name__}})
+        timings["supervised"] = round((time.perf_counter() - started) * 1000, 2)
+    if decision is None:
+        decision = decide(candidates, catalog, t, degraded=degraded)
+    return Outcome(decision, catalog, degraded, timings, similarities, supervised_version)

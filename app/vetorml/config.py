@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     # Classificação (VETORML-03). Limiares de decisão ficam na versão ativa do classificador (banco).
     classify_use_embeddings: bool = True
     classifier_name: str = "vetorml-intent"
+    supervised_artifact: Path | None = None
+    supervised_sha256: str | None = None
 
     generative_enabled: bool = False
     generative_provider: str = "simulated"

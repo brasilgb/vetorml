@@ -1,0 +1,1483 @@
+{
+  "version": "ptbr-1",
+  "trained_at": "2026-11-30T22:52:10.776809+00:00",
+  "status": "candidate",
+  "algorithm": "embedding-logistic",
+  "dataset_sha256": "c238f1e8ca5f7dd14c8d0ef84b722c2fcb71996dadf19fc8d11e8bf711911186",
+  "test_sha256": "41b7291ce05691e78e6fe8a7df5a750d86fe5b1b6c31f410401297de454b9345",
+  "artifact_sha256": "e80ea72982a698deb91766017f121eba510878070d5eb0aa85eb6087af5c623c",
+  "embeddings": "multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "configuration": {
+    "primary": 0.25,
+    "secondary": 0.24,
+    "review": 0.6,
+    "margin": 0.1
+  },
+  "artifact_bytes": 133907,
+  "distribution": {
+    "train": {
+      "saudacao": 112,
+      "despedida": 112,
+      "interesse_comercial": 112,
+      "consulta_preco": 112,
+      "solicitacao_demonstracao": 112,
+      "solicitacao_orcamento": 112,
+      "duvida_produto": 112,
+      "suporte_tecnico": 112,
+      "problema_financeiro": 112,
+      "reclamacao": 112,
+      "solicitacao_cancelamento": 112,
+      "atendimento_humano": 112,
+      "mensagem_promocional": 112,
+      "possivel_spam": 112,
+      "mensagem_irrelevante": 112,
+      "intencao_desconhecida": 112
+    },
+    "validation": {
+      "saudacao": 8,
+      "despedida": 8,
+      "interesse_comercial": 8,
+      "consulta_preco": 8,
+      "solicitacao_demonstracao": 8,
+      "solicitacao_orcamento": 8,
+      "duvida_produto": 8,
+      "suporte_tecnico": 8,
+      "problema_financeiro": 8,
+      "reclamacao": 8,
+      "solicitacao_cancelamento": 8,
+      "atendimento_humano": 8,
+      "mensagem_promocional": 8,
+      "possivel_spam": 8,
+      "mensagem_irrelevante": 8,
+      "intencao_desconhecida": 8
+    },
+    "test": {
+      "saudacao": 8,
+      "despedida": 8,
+      "interesse_comercial": 8,
+      "consulta_preco": 8,
+      "solicitacao_demonstracao": 8,
+      "solicitacao_orcamento": 8,
+      "duvida_produto": 8,
+      "suporte_tecnico": 8,
+      "problema_financeiro": 8,
+      "reclamacao": 8,
+      "solicitacao_cancelamento": 8,
+      "atendimento_humano": 8,
+      "mensagem_promocional": 8,
+      "possivel_spam": 8,
+      "mensagem_irrelevante": 8,
+      "intencao_desconhecida": 8
+    }
+  },
+  "group_counts": {
+    "train": 112,
+    "validation": 32,
+    "test": 32
+  },
+  "training_resources": {
+    "wall_s": 29.975472174817696,
+    "cpu_s": 27.177917759,
+    "peak_rss_mib": 640.83203125
+  },
+  "validation": {
+    "embedding-ridge": {
+      "objective": 0.510610361139563,
+      "policy": {
+        "primary": 0.25,
+        "secondary": 0.44,
+        "review": 0.8,
+        "margin": 0.1
+      },
+      "metrics": {
+        "n": 128,
+        "correct": 64,
+        "accuracy": 0.5,
+        "macro_f1": 0.47860471142204886,
+        "in_domain_accuracy": 0.5,
+        "in_domain_automatic_coverage": 0.058333333333333334,
+        "automatic_count": 7,
+        "automatic_precision": 1.0,
+        "unknown": 14,
+        "secondary_support": 28,
+        "secondary_micro_f1": 0.1016949152542373,
+        "classification_top3": 0.8083333333333333,
+        "special_cases": {
+          "ambiguous": {
+            "count": 4,
+            "abstentions": 4
+          },
+          "out_of_domain": {
+            "count": 4,
+            "abstentions": 0
+          }
+        },
+        "per_intent": {
+          "atendimento_humano": {
+            "support": 8,
+            "precision": 0.6363636363636364,
+            "recall": 0.875,
+            "f1": 0.7368421052631579
+          },
+          "consulta_preco": {
+            "support": 8,
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.2857142857142857
+          },
+          "despedida": {
+            "support": 8,
+            "precision": 0.5,
+            "recall": 0.25,
+            "f1": 0.3333333333333333
+          },
+          "duvida_produto": {
+            "support": 8,
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "intencao_desconhecida": {
+            "support": 8,
+            "precision": 0.2857142857142857,
+            "recall": 0.5,
+            "f1": 0.36363636363636365
+          },
+          "interesse_comercial": {
+            "support": 8,
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "mensagem_irrelevante": {
+            "support": 8,
+            "precision": 0.3333333333333333,
+            "recall": 0.375,
+            "f1": 0.35294117647058826
+          },
+          "mensagem_promocional": {
+            "support": 8,
+            "precision": 0.6363636363636364,
+            "recall": 0.875,
+            "f1": 0.7368421052631579
+          },
+          "possivel_spam": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "problema_financeiro": {
+            "support": 8,
+            "precision": 0.4444444444444444,
+            "recall": 0.5,
+            "f1": 0.47058823529411764
+          },
+          "reclamacao": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "saudacao": {
+            "support": 8,
+            "precision": 0.7142857142857143,
+            "recall": 0.625,
+            "f1": 0.6666666666666666
+          },
+          "solicitacao_cancelamento": {
+            "support": 8,
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          },
+          "solicitacao_demonstracao": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "solicitacao_orcamento": {
+            "support": 8,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8888888888888888
+          },
+          "suporte_tecnico": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          }
+        },
+        "confusion": {
+          "atendimento_humano": {
+            "atendimento_humano": 7,
+            "solicitacao_orcamento": 1
+          },
+          "consulta_preco": {
+            "consulta_preco": 2,
+            "despedida": 1,
+            "duvida_produto": 1,
+            "intencao_desconhecida": 3,
+            "problema_financeiro": 1
+          },
+          "despedida": {
+            "despedida": 2,
+            "duvida_produto": 1,
+            "interesse_comercial": 3,
+            "saudacao": 2
+          },
+          "duvida_produto": {
+            "atendimento_humano": 1,
+            "duvida_produto": 4,
+            "reclamacao": 3
+          },
+          "intencao_desconhecida": {
+            "intencao_desconhecida": 4,
+            "problema_financeiro": 1,
+            "reclamacao": 3
+          },
+          "interesse_comercial": {
+            "duvida_produto": 3,
+            "interesse_comercial": 4,
+            "solicitacao_cancelamento": 1
+          },
+          "mensagem_irrelevante": {
+            "intencao_desconhecida": 4,
+            "mensagem_irrelevante": 3,
+            "mensagem_promocional": 1
+          },
+          "mensagem_promocional": {
+            "mensagem_promocional": 7,
+            "solicitacao_demonstracao": 1
+          },
+          "possivel_spam": {
+            "duvida_produto": 1,
+            "possivel_spam": 4,
+            "problema_financeiro": 3
+          },
+          "problema_financeiro": {
+            "consulta_preco": 4,
+            "problema_financeiro": 4
+          },
+          "reclamacao": {
+            "atendimento_humano": 3,
+            "intencao_desconhecida": 1,
+            "mensagem_irrelevante": 1,
+            "solicitacao_cancelamento": 2,
+            "solicitacao_orcamento": 1
+          },
+          "saudacao": {
+            "despedida": 1,
+            "mensagem_promocional": 2,
+            "saudacao": 5
+          },
+          "solicitacao_cancelamento": {
+            "intencao_desconhecida": 2,
+            "solicitacao_cancelamento": 6
+          },
+          "solicitacao_demonstracao": {
+            "interesse_comercial": 3,
+            "mensagem_irrelevante": 5
+          },
+          "solicitacao_orcamento": {
+            "solicitacao_orcamento": 8
+          },
+          "suporte_tecnico": {
+            "mensagem_promocional": 1,
+            "solicitacao_cancelamento": 3,
+            "suporte_tecnico": 4
+          }
+        }
+      }
+    },
+    "embedding-logistic": {
+      "objective": 0.8190115523881003,
+      "policy": {
+        "primary": 0.25,
+        "secondary": 0.24,
+        "review": 0.6,
+        "margin": 0.1
+      },
+      "metrics": {
+        "n": 128,
+        "correct": 91,
+        "accuracy": 0.7109375,
+        "macro_f1": 0.7118903402668882,
+        "in_domain_accuracy": 0.6916666666666667,
+        "in_domain_automatic_coverage": 0.20833333333333334,
+        "automatic_count": 25,
+        "automatic_precision": 0.96,
+        "unknown": 28,
+        "secondary_support": 28,
+        "secondary_micro_f1": 0.32727272727272727,
+        "classification_top3": 0.925,
+        "special_cases": {
+          "ambiguous": {
+            "count": 4,
+            "abstentions": 4
+          },
+          "out_of_domain": {
+            "count": 4,
+            "abstentions": 4
+          }
+        },
+        "per_intent": {
+          "atendimento_humano": {
+            "support": 8,
+            "precision": 0.875,
+            "recall": 0.875,
+            "f1": 0.875
+          },
+          "consulta_preco": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333333333333333
+          },
+          "despedida": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "duvida_produto": {
+            "support": 8,
+            "precision": 0.5454545454545454,
+            "recall": 0.75,
+            "f1": 0.631578947368421
+          },
+          "intencao_desconhecida": {
+            "support": 8,
+            "precision": 0.2857142857142857,
+            "recall": 1.0,
+            "f1": 0.4444444444444444
+          },
+          "interesse_comercial": {
+            "support": 8,
+            "precision": 0.5,
+            "recall": 0.375,
+            "f1": 0.42857142857142855
+          },
+          "mensagem_irrelevante": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.375,
+            "f1": 0.5454545454545454
+          },
+          "mensagem_promocional": {
+            "support": 8,
+            "precision": 0.8888888888888888,
+            "recall": 1.0,
+            "f1": 0.9411764705882353
+          },
+          "possivel_spam": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333333333333333
+          },
+          "problema_financeiro": {
+            "support": 8,
+            "precision": 0.8888888888888888,
+            "recall": 1.0,
+            "f1": 0.9411764705882353
+          },
+          "reclamacao": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "saudacao": {
+            "support": 8,
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75
+          },
+          "solicitacao_cancelamento": {
+            "support": 8,
+            "precision": 0.8888888888888888,
+            "recall": 1.0,
+            "f1": 0.9411764705882353
+          },
+          "solicitacao_demonstracao": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "solicitacao_orcamento": {
+            "support": 8,
+            "precision": 0.625,
+            "recall": 0.625,
+            "f1": 0.625
+          },
+          "suporte_tecnico": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333333333333333
+          }
+        },
+        "confusion": {
+          "atendimento_humano": {
+            "atendimento_humano": 7,
+            "intencao_desconhecida": 1
+          },
+          "consulta_preco": {
+            "consulta_preco": 7,
+            "problema_financeiro": 1
+          },
+          "despedida": {
+            "despedida": 2,
+            "duvida_produto": 1,
+            "intencao_desconhecida": 3,
+            "saudacao": 2
+          },
+          "duvida_produto": {
+            "atendimento_humano": 1,
+            "duvida_produto": 6,
+            "intencao_desconhecida": 1
+          },
+          "intencao_desconhecida": {
+            "intencao_desconhecida": 8
+          },
+          "interesse_comercial": {
+            "duvida_produto": 4,
+            "interesse_comercial": 3,
+            "solicitacao_cancelamento": 1
+          },
+          "mensagem_irrelevante": {
+            "intencao_desconhecida": 5,
+            "mensagem_irrelevante": 3
+          },
+          "mensagem_promocional": {
+            "mensagem_promocional": 8
+          },
+          "possivel_spam": {
+            "possivel_spam": 7,
+            "solicitacao_orcamento": 1
+          },
+          "problema_financeiro": {
+            "problema_financeiro": 8
+          },
+          "reclamacao": {
+            "intencao_desconhecida": 5,
+            "reclamacao": 2,
+            "solicitacao_orcamento": 1
+          },
+          "saudacao": {
+            "intencao_desconhecida": 1,
+            "saudacao": 6,
+            "solicitacao_orcamento": 1
+          },
+          "solicitacao_cancelamento": {
+            "solicitacao_cancelamento": 8
+          },
+          "solicitacao_demonstracao": {
+            "intencao_desconhecida": 1,
+            "interesse_comercial": 3,
+            "solicitacao_demonstracao": 4
+          },
+          "solicitacao_orcamento": {
+            "intencao_desconhecida": 3,
+            "solicitacao_orcamento": 5
+          },
+          "suporte_tecnico": {
+            "mensagem_promocional": 1,
+            "suporte_tecnico": 7
+          }
+        }
+      }
+    },
+    "lexical-ridge": {
+      "objective": 0.3679266483694495,
+      "policy": {
+        "primary": 0.25,
+        "secondary": 0.24,
+        "review": 0.7,
+        "margin": 0.1
+      },
+      "metrics": {
+        "n": 128,
+        "correct": 50,
+        "accuracy": 0.390625,
+        "macro_f1": 0.3415878505552419,
+        "in_domain_accuracy": 0.4166666666666667,
+        "in_domain_automatic_coverage": 0.03333333333333333,
+        "automatic_count": 4,
+        "automatic_precision": 1.0,
+        "unknown": 12,
+        "secondary_support": 28,
+        "secondary_micro_f1": 0.09836065573770492,
+        "classification_top3": 0.775,
+        "special_cases": {
+          "ambiguous": {
+            "count": 4,
+            "abstentions": 0
+          },
+          "out_of_domain": {
+            "count": 4,
+            "abstentions": 0
+          }
+        },
+        "per_intent": {
+          "atendimento_humano": {
+            "support": 8,
+            "precision": 0.6153846153846154,
+            "recall": 1.0,
+            "f1": 0.7619047619047619
+          },
+          "consulta_preco": {
+            "support": 8,
+            "precision": 0.08333333333333333,
+            "recall": 0.125,
+            "f1": 0.1
+          },
+          "despedida": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.375,
+            "f1": 0.5454545454545454
+          },
+          "duvida_produto": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "intencao_desconhecida": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "interesse_comercial": {
+            "support": 8,
+            "precision": 0.14285714285714285,
+            "recall": 0.125,
+            "f1": 0.13333333333333333
+          },
+          "mensagem_irrelevante": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "mensagem_promocional": {
+            "support": 8,
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666
+          },
+          "possivel_spam": {
+            "support": 8,
+            "precision": 0.5,
+            "recall": 0.875,
+            "f1": 0.6363636363636364
+          },
+          "problema_financeiro": {
+            "support": 8,
+            "precision": 0.5,
+            "recall": 0.375,
+            "f1": 0.42857142857142855
+          },
+          "reclamacao": {
+            "support": 8,
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "saudacao": {
+            "support": 8,
+            "precision": 0.4666666666666667,
+            "recall": 0.875,
+            "f1": 0.6086956521739131
+          },
+          "solicitacao_cancelamento": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "solicitacao_demonstracao": {
+            "support": 8,
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "solicitacao_orcamento": {
+            "support": 8,
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273
+          },
+          "suporte_tecnico": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          }
+        },
+        "confusion": {
+          "atendimento_humano": {
+            "atendimento_humano": 8
+          },
+          "consulta_preco": {
+            "consulta_preco": 1,
+            "duvida_produto": 3,
+            "intencao_desconhecida": 2,
+            "possivel_spam": 1,
+            "problema_financeiro": 1
+          },
+          "despedida": {
+            "despedida": 3,
+            "problema_financeiro": 1,
+            "saudacao": 4
+          },
+          "duvida_produto": {
+            "atendimento_humano": 1,
+            "intencao_desconhecida": 3,
+            "mensagem_promocional": 3,
+            "problema_financeiro": 1
+          },
+          "intencao_desconhecida": {
+            "consulta_preco": 4,
+            "saudacao": 4
+          },
+          "interesse_comercial": {
+            "duvida_produto": 3,
+            "interesse_comercial": 1,
+            "possivel_spam": 4
+          },
+          "mensagem_irrelevante": {
+            "duvida_produto": 4,
+            "intencao_desconhecida": 4
+          },
+          "mensagem_promocional": {
+            "interesse_comercial": 1,
+            "mensagem_irrelevante": 1,
+            "mensagem_promocional": 6
+          },
+          "possivel_spam": {
+            "possivel_spam": 7,
+            "solicitacao_orcamento": 1
+          },
+          "problema_financeiro": {
+            "consulta_preco": 3,
+            "possivel_spam": 2,
+            "problema_financeiro": 3
+          },
+          "reclamacao": {
+            "atendimento_humano": 4,
+            "intencao_desconhecida": 3,
+            "solicitacao_cancelamento": 1
+          },
+          "saudacao": {
+            "saudacao": 7,
+            "solicitacao_orcamento": 1
+          },
+          "solicitacao_cancelamento": {
+            "consulta_preco": 4,
+            "solicitacao_orcamento": 4
+          },
+          "solicitacao_demonstracao": {
+            "interesse_comercial": 4,
+            "mensagem_irrelevante": 4
+          },
+          "solicitacao_orcamento": {
+            "solicitacao_orcamento": 8
+          },
+          "suporte_tecnico": {
+            "interesse_comercial": 1,
+            "mensagem_promocional": 1,
+            "suporte_tecnico": 6
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "objective": 0.6212725887803286,
+      "policy": {
+        "primary": 0.25,
+        "secondary": 0.24,
+        "review": 0.6,
+        "margin": 0.1
+      },
+      "metrics": {
+        "n": 128,
+        "correct": 77,
+        "accuracy": 0.6015625,
+        "macro_f1": 0.5701614776692175,
+        "in_domain_accuracy": 0.6083333333333333,
+        "in_domain_automatic_coverage": 0.075,
+        "automatic_count": 9,
+        "automatic_precision": 1.0,
+        "unknown": 9,
+        "secondary_support": 28,
+        "secondary_micro_f1": 0.18055555555555555,
+        "classification_top3": 0.8416666666666667,
+        "special_cases": {
+          "ambiguous": {
+            "count": 4,
+            "abstentions": 4
+          },
+          "out_of_domain": {
+            "count": 4,
+            "abstentions": 0
+          }
+        },
+        "per_intent": {
+          "atendimento_humano": {
+            "support": 8,
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "consulta_preco": {
+            "support": 8,
+            "precision": 0.36363636363636365,
+            "recall": 0.5,
+            "f1": 0.42105263157894735
+          },
+          "despedida": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.375,
+            "f1": 0.5454545454545454
+          },
+          "duvida_produto": {
+            "support": 8,
+            "precision": 0.4444444444444444,
+            "recall": 0.5,
+            "f1": 0.47058823529411764
+          },
+          "intencao_desconhecida": {
+            "support": 8,
+            "precision": 0.4444444444444444,
+            "recall": 0.5,
+            "f1": 0.47058823529411764
+          },
+          "interesse_comercial": {
+            "support": 8,
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666
+          },
+          "mensagem_irrelevante": {
+            "support": 8,
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "mensagem_promocional": {
+            "support": 8,
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "possivel_spam": {
+            "support": 8,
+            "precision": 0.8888888888888888,
+            "recall": 1.0,
+            "f1": 0.9411764705882353
+          },
+          "problema_financeiro": {
+            "support": 8,
+            "precision": 0.4444444444444444,
+            "recall": 0.5,
+            "f1": 0.47058823529411764
+          },
+          "reclamacao": {
+            "support": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "saudacao": {
+            "support": 8,
+            "precision": 0.6363636363636364,
+            "recall": 0.875,
+            "f1": 0.7368421052631579
+          },
+          "solicitacao_cancelamento": {
+            "support": 8,
+            "precision": 0.5714285714285714,
+            "recall": 0.5,
+            "f1": 0.5333333333333333
+          },
+          "solicitacao_demonstracao": {
+            "support": 8,
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "solicitacao_orcamento": {
+            "support": 8,
+            "precision": 0.8888888888888888,
+            "recall": 1.0,
+            "f1": 0.9411764705882353
+          },
+          "suporte_tecnico": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          }
+        },
+        "confusion": {
+          "atendimento_humano": {
+            "atendimento_humano": 8
+          },
+          "consulta_preco": {
+            "consulta_preco": 4,
+            "duvida_produto": 3,
+            "problema_financeiro": 1
+          },
+          "despedida": {
+            "despedida": 3,
+            "problema_financeiro": 1,
+            "saudacao": 4
+          },
+          "duvida_produto": {
+            "atendimento_humano": 1,
+            "duvida_produto": 4,
+            "problema_financeiro": 3
+          },
+          "intencao_desconhecida": {
+            "intencao_desconhecida": 4,
+            "reclamacao": 4
+          },
+          "interesse_comercial": {
+            "duvida_produto": 2,
+            "interesse_comercial": 6
+          },
+          "mensagem_irrelevante": {
+            "intencao_desconhecida": 4,
+            "mensagem_irrelevante": 4
+          },
+          "mensagem_promocional": {
+            "mensagem_irrelevante": 1,
+            "mensagem_promocional": 7
+          },
+          "possivel_spam": {
+            "possivel_spam": 8
+          },
+          "problema_financeiro": {
+            "consulta_preco": 3,
+            "possivel_spam": 1,
+            "problema_financeiro": 4
+          },
+          "reclamacao": {
+            "atendimento_humano": 3,
+            "intencao_desconhecida": 1,
+            "mensagem_irrelevante": 1,
+            "solicitacao_cancelamento": 3
+          },
+          "saudacao": {
+            "saudacao": 7,
+            "solicitacao_orcamento": 1
+          },
+          "solicitacao_cancelamento": {
+            "consulta_preco": 4,
+            "solicitacao_cancelamento": 4
+          },
+          "solicitacao_demonstracao": {
+            "interesse_comercial": 4,
+            "mensagem_irrelevante": 4
+          },
+          "solicitacao_orcamento": {
+            "solicitacao_orcamento": 8
+          },
+          "suporte_tecnico": {
+            "mensagem_promocional": 2,
+            "suporte_tecnico": 6
+          }
+        }
+      }
+    }
+  },
+  "baseline_test": {
+    "n": 128,
+    "correct": 71,
+    "accuracy": 0.5546875,
+    "macro_f1": 0.5179912732800229,
+    "in_domain_accuracy": 0.5416666666666666,
+    "in_domain_automatic_coverage": 0.14166666666666666,
+    "automatic_count": 17,
+    "automatic_precision": 0.7647058823529411,
+    "unknown": 23,
+    "secondary_support": 28,
+    "secondary_micro_f1": 0.1038961038961039,
+    "classification_top3": 0.8583333333333333,
+    "special_cases": {
+      "ambiguous": {
+        "count": 0,
+        "abstentions": 0
+      },
+      "out_of_domain": {
+        "count": 8,
+        "abstentions": 6
+      }
+    },
+    "per_intent": {
+      "atendimento_humano": {
+        "support": 8,
+        "precision": 0.46153846153846156,
+        "recall": 0.75,
+        "f1": 0.5714285714285714
+      },
+      "consulta_preco": {
+        "support": 8,
+        "precision": 0.3888888888888889,
+        "recall": 0.875,
+        "f1": 0.5384615384615384
+      },
+      "despedida": {
+        "support": 8,
+        "precision": 0.75,
+        "recall": 0.375,
+        "f1": 0.5
+      },
+      "duvida_produto": {
+        "support": 8,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "f1": 0.9411764705882353
+      },
+      "intencao_desconhecida": {
+        "support": 8,
+        "precision": 0.2608695652173913,
+        "recall": 0.75,
+        "f1": 0.3870967741935484
+      },
+      "interesse_comercial": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "mensagem_irrelevante": {
+        "support": 8,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "mensagem_promocional": {
+        "support": 8,
+        "precision": 0.6,
+        "recall": 0.375,
+        "f1": 0.46153846153846156
+      },
+      "possivel_spam": {
+        "support": 8,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "problema_financeiro": {
+        "support": 8,
+        "precision": 0.7272727272727273,
+        "recall": 1.0,
+        "f1": 0.8421052631578947
+      },
+      "reclamacao": {
+        "support": 8,
+        "precision": 0.8,
+        "recall": 0.5,
+        "f1": 0.6153846153846154
+      },
+      "saudacao": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.625,
+        "f1": 0.7692307692307693
+      },
+      "solicitacao_cancelamento": {
+        "support": 8,
+        "precision": 0.7,
+        "recall": 0.875,
+        "f1": 0.7777777777777778
+      },
+      "solicitacao_demonstracao": {
+        "support": 8,
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333333333333333
+      },
+      "solicitacao_orcamento": {
+        "support": 8,
+        "precision": 0.4,
+        "recall": 0.5,
+        "f1": 0.4444444444444444
+      },
+      "suporte_tecnico": {
+        "support": 8,
+        "precision": 0.6666666666666666,
+        "recall": 0.75,
+        "f1": 0.7058823529411765
+      }
+    },
+    "confusion": {
+      "atendimento_humano": {
+        "atendimento_humano": 6,
+        "consulta_preco": 2
+      },
+      "consulta_preco": {
+        "consulta_preco": 7,
+        "problema_financeiro": 1
+      },
+      "despedida": {
+        "atendimento_humano": 2,
+        "despedida": 3,
+        "duvida_produto": 1,
+        "mensagem_promocional": 1,
+        "problema_financeiro": 1
+      },
+      "duvida_produto": {
+        "duvida_produto": 8
+      },
+      "intencao_desconhecida": {
+        "atendimento_humano": 1,
+        "despedida": 1,
+        "intencao_desconhecida": 6
+      },
+      "interesse_comercial": {
+        "intencao_desconhecida": 2,
+        "interesse_comercial": 2,
+        "solicitacao_orcamento": 3,
+        "suporte_tecnico": 1
+      },
+      "mensagem_irrelevante": {
+        "atendimento_humano": 4,
+        "intencao_desconhecida": 3,
+        "problema_financeiro": 1
+      },
+      "mensagem_promocional": {
+        "intencao_desconhecida": 1,
+        "mensagem_promocional": 3,
+        "solicitacao_demonstracao": 2,
+        "solicitacao_orcamento": 2
+      },
+      "possivel_spam": {
+        "consulta_preco": 4,
+        "intencao_desconhecida": 1,
+        "mensagem_promocional": 1,
+        "suporte_tecnico": 2
+      },
+      "problema_financeiro": {
+        "problema_financeiro": 8
+      },
+      "reclamacao": {
+        "intencao_desconhecida": 1,
+        "reclamacao": 4,
+        "solicitacao_cancelamento": 3
+      },
+      "saudacao": {
+        "consulta_preco": 1,
+        "intencao_desconhecida": 2,
+        "saudacao": 5
+      },
+      "solicitacao_cancelamento": {
+        "solicitacao_cancelamento": 7,
+        "solicitacao_orcamento": 1
+      },
+      "solicitacao_demonstracao": {
+        "intencao_desconhecida": 5,
+        "reclamacao": 1,
+        "solicitacao_demonstracao": 2
+      },
+      "solicitacao_orcamento": {
+        "consulta_preco": 4,
+        "solicitacao_orcamento": 4
+      },
+      "suporte_tecnico": {
+        "intencao_desconhecida": 2,
+        "suporte_tecnico": 6
+      }
+    },
+    "engine_latency_ms": {
+      "p50": 5.654438049532473,
+      "p95": 8.535595098510385,
+      "p99": 9.472880037501454
+    },
+    "engine_cpu_s": 0.7864058790000001,
+    "engine_rps": 162.68645361643874
+  },
+  "selected_test": {
+    "n": 128,
+    "correct": 82,
+    "accuracy": 0.640625,
+    "macro_f1": 0.6425624760086834,
+    "in_domain_accuracy": 0.6333333333333333,
+    "in_domain_automatic_coverage": 0.15833333333333333,
+    "automatic_count": 19,
+    "automatic_precision": 0.8947368421052632,
+    "unknown": 30,
+    "secondary_support": 28,
+    "secondary_micro_f1": 0.25,
+    "classification_top3": 0.975,
+    "special_cases": {
+      "ambiguous": {
+        "count": 0,
+        "abstentions": 0
+      },
+      "out_of_domain": {
+        "count": 8,
+        "abstentions": 6
+      }
+    },
+    "per_intent": {
+      "atendimento_humano": {
+        "support": 8,
+        "precision": 0.6363636363636364,
+        "recall": 0.875,
+        "f1": 0.7368421052631579
+      },
+      "consulta_preco": {
+        "support": 8,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875
+      },
+      "despedida": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.375,
+        "f1": 0.5454545454545454
+      },
+      "duvida_produto": {
+        "support": 8,
+        "precision": 0.5,
+        "recall": 0.625,
+        "f1": 0.5555555555555556
+      },
+      "intencao_desconhecida": {
+        "support": 8,
+        "precision": 0.2,
+        "recall": 0.75,
+        "f1": 0.3157894736842105
+      },
+      "interesse_comercial": {
+        "support": 8,
+        "precision": 0.3333333333333333,
+        "recall": 0.125,
+        "f1": 0.18181818181818182
+      },
+      "mensagem_irrelevante": {
+        "support": 8,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285714
+      },
+      "mensagem_promocional": {
+        "support": 8,
+        "precision": 0.7,
+        "recall": 0.875,
+        "f1": 0.7777777777777778
+      },
+      "possivel_spam": {
+        "support": 8,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "f1": 0.9411764705882353
+      },
+      "problema_financeiro": {
+        "support": 8,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875
+      },
+      "reclamacao": {
+        "support": 8,
+        "precision": 0.8,
+        "recall": 0.5,
+        "f1": 0.6153846153846154
+      },
+      "saudacao": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.625,
+        "f1": 0.7692307692307693
+      },
+      "solicitacao_cancelamento": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "solicitacao_demonstracao": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.125,
+        "f1": 0.2222222222222222
+      },
+      "solicitacao_orcamento": {
+        "support": 8,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "f1": 0.9411764705882353
+      },
+      "suporte_tecnico": {
+        "support": 8,
+        "precision": 0.75,
+        "recall": 0.375,
+        "f1": 0.5
+      }
+    },
+    "confusion": {
+      "atendimento_humano": {
+        "atendimento_humano": 7,
+        "consulta_preco": 1
+      },
+      "consulta_preco": {
+        "consulta_preco": 7,
+        "problema_financeiro": 1
+      },
+      "despedida": {
+        "despedida": 3,
+        "duvida_produto": 1,
+        "intencao_desconhecida": 4
+      },
+      "duvida_produto": {
+        "atendimento_humano": 1,
+        "duvida_produto": 5,
+        "intencao_desconhecida": 2
+      },
+      "intencao_desconhecida": {
+        "duvida_produto": 2,
+        "intencao_desconhecida": 6
+      },
+      "interesse_comercial": {
+        "intencao_desconhecida": 5,
+        "interesse_comercial": 1,
+        "mensagem_promocional": 1,
+        "suporte_tecnico": 1
+      },
+      "mensagem_irrelevante": {
+        "intencao_desconhecida": 4,
+        "mensagem_irrelevante": 4
+      },
+      "mensagem_promocional": {
+        "intencao_desconhecida": 1,
+        "mensagem_promocional": 7
+      },
+      "possivel_spam": {
+        "possivel_spam": 8
+      },
+      "problema_financeiro": {
+        "possivel_spam": 1,
+        "problema_financeiro": 7
+      },
+      "reclamacao": {
+        "intencao_desconhecida": 3,
+        "mensagem_irrelevante": 1,
+        "reclamacao": 4
+      },
+      "saudacao": {
+        "intencao_desconhecida": 1,
+        "mensagem_irrelevante": 1,
+        "saudacao": 5,
+        "solicitacao_orcamento": 1
+      },
+      "solicitacao_cancelamento": {
+        "interesse_comercial": 2,
+        "solicitacao_cancelamento": 6
+      },
+      "solicitacao_demonstracao": {
+        "atendimento_humano": 3,
+        "duvida_produto": 2,
+        "intencao_desconhecida": 1,
+        "reclamacao": 1,
+        "solicitacao_demonstracao": 1
+      },
+      "solicitacao_orcamento": {
+        "solicitacao_orcamento": 8
+      },
+      "suporte_tecnico": {
+        "intencao_desconhecida": 3,
+        "mensagem_promocional": 2,
+        "suporte_tecnico": 3
+      }
+    },
+    "engine_latency_ms": {
+      "p50": 10.929010575637221,
+      "p95": 16.406251455191523,
+      "p99": 18.995062517933547
+    },
+    "engine_cpu_s": 1.5616952029999993,
+    "engine_rps": 81.7631370628386
+  },
+  "historical_selected": {
+    "n": 29,
+    "correct": 24,
+    "accuracy": 0.8275862068965517,
+    "macro_f1": 0.47172619047619047,
+    "in_domain_accuracy": 0.8076923076923077,
+    "in_domain_automatic_coverage": 0.3076923076923077,
+    "automatic_count": 8,
+    "automatic_precision": 1.0,
+    "unknown": 6,
+    "secondary_support": 2,
+    "secondary_micro_f1": 0.4,
+    "classification_top3": 0.9615384615384616,
+    "special_cases": {
+      "ambiguous": {
+        "count": 3,
+        "abstentions": 3
+      },
+      "out_of_domain": {
+        "count": 0,
+        "abstentions": 0
+      }
+    },
+    "per_intent": {
+      "atendimento_humano": {
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "consulta_preco": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0,
+        "f1": 0.0
+      },
+      "despedida": {
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "duvida_produto": {
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571
+      },
+      "intencao_desconhecida": {
+        "support": 3,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "interesse_comercial": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      },
+      "mensagem_irrelevante": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "mensagem_promocional": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "possivel_spam": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "problema_financeiro": {
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "reclamacao": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "saudacao": {
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "solicitacao_cancelamento": {
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "solicitacao_demonstracao": {
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "solicitacao_orcamento": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "suporte_tecnico": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      }
+    },
+    "confusion": {
+      "atendimento_humano": {},
+      "consulta_preco": {},
+      "despedida": {},
+      "duvida_produto": {
+        "duvida_produto": 3
+      },
+      "intencao_desconhecida": {
+        "intencao_desconhecida": 3
+      },
+      "interesse_comercial": {
+        "consulta_preco": 1,
+        "intencao_desconhecida": 1,
+        "interesse_comercial": 1
+      },
+      "mensagem_irrelevante": {
+        "mensagem_irrelevante": 3
+      },
+      "mensagem_promocional": {
+        "mensagem_promocional": 3
+      },
+      "possivel_spam": {
+        "possivel_spam": 3
+      },
+      "problema_financeiro": {},
+      "reclamacao": {
+        "reclamacao": 3
+      },
+      "saudacao": {},
+      "solicitacao_cancelamento": {},
+      "solicitacao_demonstracao": {},
+      "solicitacao_orcamento": {
+        "duvida_produto": 1,
+        "intencao_desconhecida": 1,
+        "solicitacao_orcamento": 2
+      },
+      "suporte_tecnico": {
+        "intencao_desconhecida": 1,
+        "suporte_tecnico": 3
+      }
+    },
+    "engine_latency_ms": {
+      "p50": 11.482876958325505,
+      "p95": 14.343199832364913,
+      "p99": 15.087016122415662
+    },
+    "engine_cpu_s": 0.34592020200000206,
+    "engine_rps": 83.82405229013203
+  }
+}

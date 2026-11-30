@@ -2439,7 +2439,7 @@
       },
       "type": "array",
       "title": "Review Reasons",
-      "description": "unknown_intent, low_score, ambiguous, sensitive_intent, context_dependent, degraded"
+      "description": "unknown_intent, low_score, ambiguous, sensitive_intent, context_dependent, classifier_conflict, degraded"
      },
      "classifier_version": {
       "type": "string",
@@ -3082,6 +3082,18 @@
       "format": "uuid",
       "title": "Trace Id"
      },
+     "decision_trace_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision Trace Id"
+     },
      "is_correct": {
       "type": "boolean",
       "title": "Is Correct"
@@ -3106,6 +3118,18 @@
        }
       ],
       "title": "Comment"
+     },
+     "expected_outcome": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Outcome"
      },
      "message_text": {
       "anyOf": [
@@ -4396,6 +4420,17 @@
       "type": "integer",
       "title": "Classifier Version Id"
      },
+     "supervised_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supervised Version"
+     },
      "catalog_revision": {
       "type": "string",
       "title": "Catalog Revision"
@@ -4425,6 +4460,7 @@
      "review_reasons",
      "degraded",
      "classifier_version_id",
+     "supervised_version",
      "catalog_revision",
      "message_chars",
      "created_at"
