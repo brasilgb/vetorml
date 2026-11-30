@@ -1,4 +1,4 @@
-"""Roda por último: downgrade 0003 → 0002 → 0001 preserva credenciais e o upgrade volta limpo (rollback)."""
+"""Roda por último: downgrade 0004 → 0003 → 0002 → 0001 preserva credenciais e o upgrade volta limpo (rollback)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,12 @@ def test_downgrade_and_upgrade_roundtrip(knowledge: dict[str, int]) -> None:
     engine = build_engine(migrator_settings())
     with engine.connect() as c:
         clients = c.execute(text("SELECT count(*) FROM vetorml.api_clients")).scalar()
+    _alembic("downgrade", "0003_classification")
+    with engine.connect() as c:
+        assert c.execute(text("SELECT to_regclass('vetorml.decisions')")).scalar() is None
+        assert c.execute(text("SELECT to_regclass('vetorml.intents')")).scalar() is not None
+        assert c.execute(text("SELECT count(*) FROM vetorml.api_clients "
+                              "WHERE array_to_string(permissions, ',') LIKE '%decisions:%'")).scalar() == 0
     _alembic("downgrade", "0002_knowledge")
     with engine.connect() as c:
         assert c.execute(text("SELECT to_regclass('vetorml.intents')")).scalar() is None

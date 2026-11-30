@@ -7,6 +7,7 @@ Primeiro consumidor: VetorLeads. Sem porta publicada e sem rota no proxy: só é
 - Fundação (topologia, credenciais, operação, reversão): [`docs/VETORML-01.md`](docs/VETORML-01.md).
 - Base de conhecimento e busca semântica (ingestão, embeddings, busca híbrida, segurança): [`docs/VETORML-02.md`](docs/VETORML-02.md).
 - Classificação de intenções (regras + palavras-chave + embeddings, catálogo por escopo, feedback): [`docs/VETORML-03.md`](docs/VETORML-03.md).
+- Motor de decisões (políticas, templates, evidências, sugestões e composição simulada): [`docs/VETORML-04.md`](docs/VETORML-04.md).
 - Contrato: [`docs/openapi.json`](docs/openapi.json).
 
 Serviços (projeto Compose `vetorml`): `db` (PostgreSQL 17 + pgvector 0.8.0), `api` (FastAPI), `worker` (fila de

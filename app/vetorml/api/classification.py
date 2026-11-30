@@ -244,9 +244,8 @@ def _embedder() -> tuple[TextEmbedder | None, bool]:
 
 # ---------------------------------------------------------------- classificação
 
-@router.post("/classify", response_model=ClassifyOut, responses={**_ERR, 503: {"description": "Classificador indisponível."}})
-def classify_message(body: ClassifyIn, scope: ClassifyScope, session: DbSession) -> ClassifyOut:
-    """Classifica uma mensagem no catálogo efetivo (global + aplicação + tenant). Não executa nenhuma ação."""
+def classify_scoped(body: ClassifyIn, scope: Scope, session: Session) -> ClassifyOut:
+    """Classifica no escopo autorizado e registra o resultado na transação do chamador."""
     started = time.perf_counter()
     try:
         version, thresholds, emb_cfg = service.active_version(session, get_settings().classifier_name)
@@ -260,7 +259,6 @@ def classify_message(body: ClassifyIn, scope: ClassifyScope, session: DbSession)
     total_ms = round((time.perf_counter() - started) * 1000, 1)
     row = service.store_result(session, scope, outcome, version, body.message, body.channel, len(body.context),
                                body.external_ref, total_ms)
-    session.commit()
 
     d = outcome.decision
 
@@ -279,6 +277,14 @@ def classify_message(body: ClassifyIn, scope: ClassifyScope, session: DbSession)
         candidates=[CandidateOut(slug=c.slug, score=c.score, contributions=c.contributions) for c in d.candidates],
         timings_ms={**outcome.timings_ms, "total": total_ms},
     )
+
+
+@router.post("/classify", response_model=ClassifyOut, responses={**_ERR, 503: {"description": "Classificador indisponível."}})
+def classify_message(body: ClassifyIn, scope: ClassifyScope, session: DbSession) -> ClassifyOut:
+    """Classifica uma mensagem no catálogo efetivo (global + aplicação + tenant). Não executa nenhuma ação."""
+    result = classify_scoped(body, scope, session)
+    session.commit()
+    return result
 
 
 @router.get("/results/{trace_id}", response_model=ResultOut, responses=_ERR)

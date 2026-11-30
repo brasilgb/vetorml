@@ -278,7 +278,7 @@ def test_permissions_match_migration() -> None:
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert set(PERMISSIONS) == set(mod.KNOWLEDGE_PERMS + mod.CLASSIFICATION_PERMS)
+    assert {p for p in PERMISSIONS if not p.startswith("decisions:")} == set(mod.KNOWLEDGE_PERMS + mod.CLASSIFICATION_PERMS)
     assert mod.VERSION_CONFIG["engine"] == __import__("vetorml.classification.engine", fromlist=["x"]).ENGINE_VERSION
     assert set(mod.VERSION_CONFIG["thresholds"]) == set(Thresholds.__dataclass_fields__)
 

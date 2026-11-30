@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from vetorml import __version__
-from vetorml.api import classification, health, knowledge, scope
+from vetorml.api import classification, decisions, health, knowledge, scope
 from vetorml.config import get_settings
 from vetorml.knowledge.search import load_provider
 from vetorml.logging import configure_logging, request_id_var
@@ -95,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(scope.router)
     app.include_router(knowledge.router)
     app.include_router(classification.router)
+    app.include_router(decisions.router)
     return app
 
 

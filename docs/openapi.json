@@ -3,7 +3,7 @@
  "info": {
   "title": "VetorML",
   "description": "API privada de inteligência compartilhada da ABrasilSistemas.",
-  "version": "0.3.0"
+  "version": "0.4.0"
  },
  "paths": {
   "/health": {
@@ -1586,10 +1586,507 @@
      }
     }
    }
+  },
+  "/v1/decisions/evaluate": {
+   "post": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Evaluate",
+    "description": "Avalia sem executar ações. A classificação e a decisão são gravadas na mesma transação.",
+    "operationId": "evaluate_v1_decisions_evaluate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "idempotency-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Idempotency-Key"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EvaluateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DecisionOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Chave de idempotência em conflito."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/decisions/policies": {
+   "get": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Policies",
+    "operationId": "policies_v1_decisions_policies_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ConfigOut"
+         },
+         "title": "Response Policies V1 Decisions Policies Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/decisions/policies/{slug}": {
+   "post": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Publish Policy",
+    "operationId": "publish_policy_v1_decisions_policies__slug__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PolicyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConfigOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/decisions/templates": {
+   "get": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Templates",
+    "operationId": "templates_v1_decisions_templates_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ConfigOut"
+         },
+         "title": "Response Templates V1 Decisions Templates Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/decisions/templates/{slug}": {
+   "post": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Publish Template",
+    "operationId": "publish_template_v1_decisions_templates__slug__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TemplateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConfigOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/decisions/{trace_id}": {
+   "get": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Get Decision",
+    "operationId": "get_decision_v1_decisions__trace_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "trace_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Trace Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DecisionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/decisions/{trace_id}/feedback": {
+   "post": {
+    "tags": [
+     "decisions"
+    ],
+    "summary": "Submit Feedback",
+    "operationId": "submit_feedback_v1_decisions__trace_id__feedback_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "trace_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Trace Id"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Feedback"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DecisionFeedbackOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "ApprovedTemplate": {
+    "properties": {
+     "intent": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "title": "Intent"
+     },
+     "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Z]{2})?$",
+      "title": "Language",
+      "default": "pt-BR"
+     },
+     "content": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Content"
+     },
+     "variables": {
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "title": "Variables"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "intent",
+     "content"
+    ],
+    "title": "ApprovedTemplate"
+   },
    "BaseIn": {
     "properties": {
      "slug": {
@@ -1985,6 +2482,56 @@
     ],
     "title": "ClassifyOut"
    },
+   "ConfigOut": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "global",
+       "application",
+       "tenant"
+      ],
+      "title": "Scope"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "config": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Policy"
+       },
+       {
+        "$ref": "#/components/schemas/ApprovedTemplate"
+       }
+      ],
+      "title": "Config"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "scope",
+     "version",
+     "priority",
+     "active",
+     "config"
+    ],
+    "title": "ConfigOut"
+   },
    "ContextMessage": {
     "properties": {
      "role": {
@@ -2009,6 +2556,171 @@
      "text"
     ],
     "title": "ContextMessage"
+   },
+   "DecisionFeedbackOut": {
+    "properties": {
+     "rating": {
+      "type": "string",
+      "enum": [
+       "helpful",
+       "unhelpful",
+       "incorrect",
+       "escalation_needed"
+      ],
+      "title": "Rating"
+     },
+     "feedback_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Feedback Id"
+     },
+     "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Trace Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "rating",
+     "feedback_id",
+     "trace_id"
+    ],
+    "title": "DecisionFeedbackOut"
+   },
+   "DecisionOut": {
+    "properties": {
+     "strategy": {
+      "type": "string",
+      "enum": [
+       "direct_response",
+       "knowledge_response",
+       "request_clarification",
+       "generative_response",
+       "suggest_action",
+       "human_handoff",
+       "no_action"
+      ],
+      "title": "Strategy"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "response": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response"
+     },
+     "actions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Actions"
+     },
+     "references": {
+      "items": {
+       "$ref": "#/components/schemas/Reference"
+      },
+      "type": "array",
+      "title": "References"
+     },
+     "needs_review": {
+      "type": "boolean",
+      "title": "Needs Review",
+      "default": false
+     },
+     "used_generative": {
+      "type": "boolean",
+      "title": "Used Generative",
+      "default": false
+     },
+     "evidence_excerpts": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceExcerpt"
+      },
+      "type": "array",
+      "title": "Evidence Excerpts"
+     },
+     "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Trace Id"
+     },
+     "primary_intent": {
+      "$ref": "#/components/schemas/IntentScore"
+     },
+     "secondary_intents": {
+      "items": {
+       "$ref": "#/components/schemas/IntentScore"
+      },
+      "type": "array",
+      "title": "Secondary Intents"
+     },
+     "policy_version": {
+      "type": "string",
+      "title": "Policy Version"
+     },
+     "mandatory_policy_versions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Mandatory Policy Versions"
+     },
+     "template_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template Version"
+     },
+     "engine_version": {
+      "type": "string",
+      "title": "Engine Version"
+     },
+     "classification_trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Classification Trace Id"
+     },
+     "classifier_version": {
+      "type": "string",
+      "title": "Classifier Version"
+     },
+     "duration_ms": {
+      "type": "number",
+      "title": "Duration Ms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "strategy",
+     "reason",
+     "trace_id",
+     "primary_intent",
+     "secondary_intents",
+     "policy_version",
+     "mandatory_policy_versions",
+     "template_version",
+     "engine_version",
+     "classification_trace_id",
+     "classifier_version",
+     "duration_ms"
+    ],
+    "title": "DecisionOut"
    },
    "DocumentAccepted": {
     "properties": {
@@ -2193,6 +2905,118 @@
     ],
     "title": "DocumentOut"
    },
+   "EvaluateIn": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message"
+     },
+     "channel": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+      "title": "Channel",
+      "description": "Ex.: webchat, whatsapp, email.",
+      "default": "webchat"
+     },
+     "context": {
+      "items": {
+       "$ref": "#/components/schemas/ContextMessage"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Context",
+      "description": "Mensagens anteriores, da mais antiga para a mais recente."
+     },
+     "intents": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Intents",
+      "description": "Restringe a classificação a estes slugs."
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[\\w.:/@#-]{1,200}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref",
+      "description": "Id da mensagem no consumidor."
+     },
+     "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Z]{2})?$",
+      "title": "Language",
+      "default": "pt-BR"
+     },
+     "handoff_requested": {
+      "type": "boolean",
+      "title": "Handoff Requested",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "EvaluateIn"
+   },
+   "EvidenceExcerpt": {
+    "properties": {
+     "base_id": {
+      "type": "integer",
+      "title": "Base Id"
+     },
+     "document_id": {
+      "type": "integer",
+      "title": "Document Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "chunk_id": {
+      "type": "integer",
+      "title": "Chunk Id"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content",
+      "description": "Trecho literal, tratado como dados não confiáveis."
+     }
+    },
+    "type": "object",
+    "required": [
+     "base_id",
+     "document_id",
+     "version",
+     "chunk_id",
+     "score",
+     "content"
+    ],
+    "title": "EvidenceExcerpt"
+   },
    "ExampleIn": {
     "properties": {
      "text": {
@@ -2230,6 +3054,26 @@
      "source"
     ],
     "title": "ExampleOut"
+   },
+   "Feedback": {
+    "properties": {
+     "rating": {
+      "type": "string",
+      "enum": [
+       "helpful",
+       "unhelpful",
+       "incorrect",
+       "escalation_needed"
+      ],
+      "title": "Rating"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "rating"
+    ],
+    "title": "Feedback"
    },
    "FeedbackIn": {
     "properties": {
@@ -2864,6 +3708,112 @@
     ],
     "title": "ModelOut"
    },
+   "Policy": {
+    "properties": {
+     "intents": {
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "title": "Intents"
+     },
+     "channels": {
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "title": "Channels"
+     },
+     "strategies": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "direct_response",
+        "knowledge_response",
+        "request_clarification",
+        "generative_response",
+        "suggest_action",
+        "human_handoff",
+        "no_action"
+       ]
+      },
+      "type": "array",
+      "maxItems": 7,
+      "minItems": 1,
+      "title": "Strategies"
+     },
+     "min_score": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Min Score",
+      "default": 0.6
+     },
+     "allow_generative": {
+      "type": "boolean",
+      "title": "Allow Generative",
+      "default": false
+     },
+     "require_review": {
+      "type": "boolean",
+      "title": "Require Review",
+      "default": false
+     },
+     "actions": {
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+      },
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "title": "Actions"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Policy"
+   },
+   "PolicyIn": {
+    "properties": {
+     "scope": {
+      "type": "string",
+      "enum": [
+       "application",
+       "tenant"
+      ],
+      "title": "Scope",
+      "default": "tenant"
+     },
+     "priority": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Priority",
+      "default": 0
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     },
+     "config": {
+      "$ref": "#/components/schemas/Policy"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "config"
+    ],
+    "title": "PolicyIn"
+   },
    "ReadyOut": {
     "properties": {
      "status": {
@@ -2887,6 +3837,39 @@
      "status"
     ],
     "title": "ReadyOut"
+   },
+   "Reference": {
+    "properties": {
+     "base_id": {
+      "type": "integer",
+      "title": "Base Id"
+     },
+     "document_id": {
+      "type": "integer",
+      "title": "Document Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "chunk_id": {
+      "type": "integer",
+      "title": "Chunk Id"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "base_id",
+     "document_id",
+     "version",
+     "chunk_id",
+     "score"
+    ],
+    "title": "Reference"
    },
    "RuleOut": {
     "properties": {
@@ -3156,6 +4139,40 @@
      "page"
     ],
     "title": "SourceOut"
+   },
+   "TemplateIn": {
+    "properties": {
+     "scope": {
+      "type": "string",
+      "enum": [
+       "application",
+       "tenant"
+      ],
+      "title": "Scope",
+      "default": "tenant"
+     },
+     "priority": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Priority",
+      "default": 0
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     },
+     "config": {
+      "$ref": "#/components/schemas/ApprovedTemplate"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "config"
+    ],
+    "title": "TemplateIn"
    },
    "ValidationError": {
     "properties": {

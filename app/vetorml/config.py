@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     classify_use_embeddings: bool = True
     classifier_name: str = "vetorml-intent"
 
+    generative_enabled: bool = False
+    generative_provider: str = "simulated"
+    generative_timeout_s: float = Field(default=1.0, gt=0, le=10)
+    generative_max_tokens: int = Field(default=256, ge=32, le=1024)
+
     # Limites de requisição por credencial (por minuto, por processo da API).
     rate_search_per_min: int = Field(default=120, ge=1)
     rate_classify_per_min: int = Field(default=300, ge=1)

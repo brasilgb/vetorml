@@ -21,7 +21,7 @@ def _limit_for(permission: str) -> tuple[str, int]:
     s = get_settings()
     if permission == "knowledge:search":
         return "search", s.rate_search_per_min
-    if permission == "classification:classify":
+    if permission in ("classification:classify", "decisions:evaluate"):
         return "classify", s.rate_classify_per_min
     if permission.endswith((":write", ":manage", ":feedback")):
         return "write", s.rate_write_per_min

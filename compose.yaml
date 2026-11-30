@@ -85,6 +85,10 @@ services:
       VETORML_RATE_READ_PER_MIN: ${VETORML_RATE_READ_PER_MIN:-300}
       VETORML_RATE_CLASSIFY_PER_MIN: ${VETORML_RATE_CLASSIFY_PER_MIN:-300}
       VETORML_CLASSIFY_USE_EMBEDDINGS: ${VETORML_CLASSIFY_USE_EMBEDDINGS:-true}
+      VETORML_GENERATIVE_ENABLED: ${VETORML_GENERATIVE_ENABLED:-false}
+      VETORML_GENERATIVE_PROVIDER: ${VETORML_GENERATIVE_PROVIDER:-simulated}
+      VETORML_GENERATIVE_TIMEOUT_S: ${VETORML_GENERATIVE_TIMEOUT_S:-1.0}
+      VETORML_GENERATIVE_MAX_TOKENS: ${VETORML_GENERATIVE_MAX_TOKENS:-256}
     secrets: [vetorml_api_password]
     depends_on: {db: {condition: service_healthy}}
     # Sem "ports": a API só é alcançável pela rede da infra (vetorml-api:8000) e não tem rota no proxy.

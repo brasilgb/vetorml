@@ -33,6 +33,8 @@ PERMISSIONS = (
     "knowledge:read", "knowledge:write", "knowledge:manage", "knowledge:search",
     "classification:classify", "classification:read", "classification:write", "classification:manage",
     "classification:feedback",
+    "decisions:evaluate", "decisions:read", "decisions:feedback", "decisions:manage",
+    "decisions:manage_application",
 )
 
 
