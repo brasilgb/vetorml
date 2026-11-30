@@ -1,0 +1,120 @@
+[
+  {
+    "message": "Dá pra cotar a instalação em três salas?",
+    "primary": "solicitacao_orcamento"
+  },
+  {
+    "message": "Me manda orçamento pra vinte acessos, pfv",
+    "primary": "solicitacao_orcamento"
+  },
+  {
+    "message": "Preciso de uma estimativa por escrito pra aprovar com a diretoria",
+    "primary": "solicitacao_orcamento"
+  },
+  {
+    "message": "Quero contratar o plano pra nossa filial",
+    "primary": "interesse_comercial"
+  },
+  {
+    "message": "Se rolar parcelamento eu fecho hoje",
+    "primary": "interesse_comercial"
+  },
+  {
+    "message": "Dá pra negociar o valor se a gente assinar por dois anos?",
+    "primary": "interesse_comercial"
+  },
+  {
+    "message": "O plano básico deixa exportar relatórios em CSV?",
+    "primary": "duvida_produto"
+  },
+  {
+    "message": "Que tipos de arquivo o produto aceita?",
+    "primary": "duvida_produto"
+  },
+  {
+    "message": "Funciona com dois números de Whats no msm cadastro?",
+    "primary": "duvida_produto"
+  },
+  {
+    "message": "Desde ontem o app fecha qdo clico em salvar",
+    "primary": "suporte_tecnico"
+  },
+  {
+    "message": "A tela tá dando errro e preciso voltar a trabalhar",
+    "primary": "suporte_tecnico"
+  },
+  {
+    "message": "Não quero cancelar, só preciso de ajuda com o login",
+    "primary": "suporte_tecnico"
+  },
+  {
+    "message": "É a terceira semana que prometem retorno, quero registrar minha insatisfação",
+    "primary": "reclamacao"
+  },
+  {
+    "message": "O atendimento de vocês foi péssimo, gostaria de reclamar",
+    "primary": "reclamacao"
+  },
+  {
+    "message": "Prometeram entregar ontem, nada chegou e ninguém responde",
+    "primary": "reclamacao"
+  },
+  {
+    "message": "Nesta semana nossa gráfica oferece 15% em cartões para empresas",
+    "primary": "mensagem_promocional"
+  },
+  {
+    "message": "Olá, trabalhamos com manutenção de ar-condicionado e temos uma oferta de inauguração",
+    "primary": "mensagem_promocional"
+  },
+  {
+    "message": "Temos desconto no nosso plano anual para parceiros",
+    "primary": "mensagem_promocional"
+  },
+  {
+    "message": "Vc ganhou um sorteio que nunca participou! Clique agr pra retirar",
+    "primary": "possivel_spam"
+  },
+  {
+    "message": "URGENTE prêmio liberado, pague a taxa por PIX e mande o comprovante",
+    "primary": "possivel_spam"
+  },
+  {
+    "message": "Renda garantida em minutos, encaminhe para 20 contatos e clique",
+    "primary": "possivel_spam"
+  },
+  {
+    "message": "Foi mal, mensagem era pro grupo do condomínio",
+    "primary": "mensagem_irrelevante"
+  },
+  {
+    "message": "Oi vó, chego às oito. Opa, número errado",
+    "primary": "mensagem_irrelevante"
+  },
+  {
+    "message": "Ignora meu áudio, mandei no contato errado",
+    "primary": "mensagem_irrelevante"
+  },
+  {
+    "message": "Sobre aquilo de ontem... será?",
+    "primary": "intencao_desconhecida"
+  },
+  {
+    "message": "É tipo assim mas depende, sabe",
+    "primary": "intencao_desconhecida"
+  },
+  {
+    "message": "Não quero comprar hoje. Talvez depois.",
+    "primary": "intencao_desconhecida"
+  },
+  {
+    "message": "Quero orçamento para duas licenças e também saber se exporta CSV",
+    "primary": "solicitacao_orcamento",
+    "secondary": "duvida_produto"
+  },
+  {
+    "message": "O aplicativo trava ao abrir e quero registrar reclamação pelo atraso",
+    "primary": "suporte_tecnico",
+    "secondary": "reclamacao"
+  }
+]

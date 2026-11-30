@@ -1,0 +1,207 @@
+{
+  "classification": {
+    "cases": 29,
+    "correct": 15,
+    "metrics": {
+      "despedida": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "false_positive_rate": 0.034
+      },
+      "duvida_produto": {
+        "support": 3,
+        "precision": 0.5,
+        "recall": 0.333,
+        "f1": 0.4,
+        "false_positive_rate": 0.038
+      },
+      "intencao_desconhecida": {
+        "support": 3,
+        "precision": 0.25,
+        "recall": 0.333,
+        "f1": 0.286,
+        "false_positive_rate": 0.115
+      },
+      "interesse_comercial": {
+        "support": 3,
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667,
+        "false_positive_rate": 0.038
+      },
+      "mensagem_irrelevante": {
+        "support": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "mensagem_promocional": {
+        "support": 3,
+        "precision": 0.5,
+        "recall": 0.333,
+        "f1": 0.4,
+        "false_positive_rate": 0.038
+      },
+      "possivel_spam": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "reclamacao": {
+        "support": 3,
+        "precision": 0.4,
+        "recall": 0.667,
+        "f1": 0.5,
+        "false_positive_rate": 0.115
+      },
+      "saudacao": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "false_positive_rate": 0.034
+      },
+      "solicitacao_cancelamento": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "false_positive_rate": 0.069
+      },
+      "solicitacao_orcamento": {
+        "support": 4,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "false_positive_rate": 0.04
+      },
+      "suporte_tecnico": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "false_positive_rate": 0.0
+      }
+    },
+    "confusion": {
+      "despedida": {},
+      "duvida_produto": {
+        "duvida_produto": 1,
+        "intencao_desconhecida": 2
+      },
+      "intencao_desconhecida": {
+        "despedida": 1,
+        "intencao_desconhecida": 1,
+        "solicitacao_cancelamento": 1
+      },
+      "interesse_comercial": {
+        "interesse_comercial": 2,
+        "mensagem_promocional": 1
+      },
+      "mensagem_irrelevante": {
+        "reclamacao": 2,
+        "saudacao": 1
+      },
+      "mensagem_promocional": {
+        "interesse_comercial": 1,
+        "mensagem_promocional": 1,
+        "solicitacao_orcamento": 1
+      },
+      "possivel_spam": {
+        "possivel_spam": 3
+      },
+      "reclamacao": {
+        "intencao_desconhecida": 1,
+        "reclamacao": 2
+      },
+      "saudacao": {},
+      "solicitacao_cancelamento": {},
+      "solicitacao_orcamento": {
+        "duvida_produto": 1,
+        "solicitacao_orcamento": 3
+      },
+      "suporte_tecnico": {
+        "reclamacao": 1,
+        "solicitacao_cancelamento": 1,
+        "suporte_tecnico": 2
+      }
+    },
+    "reviews": 21,
+    "inconclusive": 14,
+    "secondary_found": 0,
+    "latency_ms": {
+      "p50": 34.6,
+      "p95": 45.56,
+      "p99": 48.37
+    },
+    "api_process_cpu_seconds": 0.857,
+    "api_process_peak_rss_mib": 792.3
+  },
+  "retrieval": {
+    "hybrid": {
+      "hit@1": 0.875,
+      "hit@3": 1.0,
+      "mrr@5": 0.927,
+      "answerable_marked_no_evidence": 3,
+      "answerable": 32,
+      "unanswerable_correctly_no_evidence": 6,
+      "unanswerable": 6,
+      "latency_ms_p50": 15.6,
+      "latency_ms_p95": 23.2,
+      "top_similarity_answerable_min": 0.843,
+      "top_similarity_unanswerable_max": 0.853,
+      "misses_at_1": [
+        "Como o sistema calcula a nota de cada contato interessado?",
+        "Como os novos contatos são repartidos entre a equipe comercial?",
+        "Quem tem permissão para baixar a lista de leads em Excel?",
+        "Errei a senha várias vezes e não consigo entrar, o que aconteceu?"
+      ]
+    },
+    "vector": {
+      "hit@1": 0.875,
+      "hit@3": 1.0,
+      "mrr@5": 0.932,
+      "answerable_marked_no_evidence": 3,
+      "answerable": 32,
+      "unanswerable_correctly_no_evidence": 6,
+      "unanswerable": 6,
+      "latency_ms_p50": 13.8,
+      "latency_ms_p95": 18.1,
+      "top_similarity_answerable_min": 0.843,
+      "top_similarity_unanswerable_max": 0.853,
+      "misses_at_1": [
+        "Como o sistema calcula a nota de cada contato interessado?",
+        "Como os novos contatos são repartidos entre a equipe comercial?",
+        "Quem tem permissão para baixar a lista de leads em Excel?",
+        "Errei a senha várias vezes e não consigo entrar, o que aconteceu?"
+      ]
+    },
+    "text": {
+      "hit@1": 0.781,
+      "hit@3": 0.906,
+      "mrr@5": 0.845,
+      "answerable_marked_no_evidence": 8,
+      "answerable": 32,
+      "unanswerable_correctly_no_evidence": 6,
+      "unanswerable": 6,
+      "latency_ms_p50": 11.4,
+      "latency_ms_p95": 13.1,
+      "top_similarity_answerable_min": 0.843,
+      "top_similarity_unanswerable_max": 0.853,
+      "misses_at_1": [
+        "Como o sistema calcula a nota de cada contato interessado?",
+        "Como os novos contatos são repartidos entre a equipe comercial?",
+        "Quem tem permissão para baixar a lista de leads em Excel?",
+        "Quanto tempo demora para recuperar meus dados a partir de um backup?",
+        "Errei a senha várias vezes e não consigo entrar, o que aconteceu?",
+        "Por quanto tempo vale o link para trocar a senha?",
+        "De quanto em quanto tempo o aplicativo do vendedor sincroniza?"
+      ]
+    }
+  }
+}

@@ -82,10 +82,9 @@ def create_app() -> FastAPI:
                 extra={
                     "fields": {
                         "method": request.method,
-                        "path": request.url.path,
+                        "route": getattr(request.scope.get("route"), "path", None),
                         "status": status_code,
                         "duration_ms": round((time.perf_counter() - started) * 1000, 1),
-                        "client": getattr(request.state, "client_name", None),
                     }
                 },
             )

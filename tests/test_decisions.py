@@ -56,3 +56,73 @@ def test_versioned_resources_and_tenant_isolation(client, decision_token):
     assert second.status_code == 201 and second.json()["version"] == 2
     assert client.get(url, headers=headers).json()[-1]["active"] is False
     assert client.get(url, headers=auth_h(decision_token, "decision-b")).json() == []
+
+
+@pytest.mark.parametrize(("resource", "config"), [
+    ("policies", {"require_review": True}),
+    ("templates", {"content": "Aguarde o atendimento.", "intent": "atendimento_humano"}),
+])
+def test_concurrent_config_versions(client, decision_token, resource, config):
+    headers = auth_h(decision_token, "decision-b")
+    url = f"/v1/decisions/{resource}/concurrent"
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        responses = list(pool.map(
+            lambda _: client.post(url, headers=headers, json={"config": config}), range(4),
+        ))
+    assert [r.status_code for r in responses] == [201] * 4
+    assert sorted(r.json()["version"] for r in responses) == [1, 2, 3, 4]
+
+
+def test_rollback_after_classification(client, decision_token, monkeypatch):
+    from vetorml.api import decisions
+
+    headers = {**auth_h(decision_token, "decision-b"), "Idempotency-Key": "rollback-evaluation"}
+    body = {"message": "Quero falar com alguém", "handoff_requested": True}
+    engine = build_engine(migrator_settings())
+
+    def counts():
+        with engine.connect() as conn:
+            return tuple(conn.scalar(text(f"SELECT count(*) FROM vetorml.{table} WHERE tenant_id = 'decision-b'"))
+                         for table in ("decisions", "classification_results"))
+
+    before = counts()
+
+    def fail(*args):
+        raise decisions.HTTPException(503, "Falha simulada antes do commit.")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(decisions, "visible_outcome", fail)
+        assert client.post("/v1/decisions/evaluate", headers=headers, json=body).status_code == 503
+    assert counts() == before
+    assert client.post("/v1/decisions/evaluate", headers=headers, json=body).status_code == 200
+    assert counts() == tuple(count + 1 for count in before)
+
+
+def test_real_api_role_isolation_on_reused_connection(client, decision_token):
+    from vetorml.config import get_settings
+    from vetorml.db import bind_scope
+
+    headers = auth_h(decision_token, "decision-b")
+    response = client.post("/v1/decisions/evaluate", headers=headers, json={"message": "Oi"})
+    assert response.status_code == 200
+    query = text("SELECT count(*) FROM vetorml.decisions WHERE trace_id = :trace")
+    params = {"trace": response.json()["trace_id"]}
+    engine = build_engine(get_settings().model_copy(update={"db_pool_size": 1, "db_max_overflow": 0}))
+    try:
+        for app, tenant, expected in (("vetorleads", "decision-b", 1), ("vetorleads", "decision-a", 0),
+                                       ("vetorsales", "decision-b", 0), (None, None, 0)):
+            with Session(engine) as session:
+                if app is not None:
+                    bind_scope(session, app, tenant)
+                assert session.scalar(query, params) == expected
+                assert session.execute(text(
+                    "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user"
+                )).one() == (False, False)
+    finally:
+        engine.dispose()
+
+
+def test_decision_payload_limit(client, decision_token):
+    headers = auth_h(decision_token, "decision-b")
+    response = client.post("/v1/decisions/evaluate", headers=headers, json={"message": "x" * 65536})
+    assert response.status_code == 413

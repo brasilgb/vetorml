@@ -30,3 +30,10 @@ $C run --rm -T migrate python -m vetorml.cli feedback-list
 Modelo de embeddings: `intfloat/multilingual-e5-small` (MIT), ONNX int8, revisão `614241f6`, 384 dimensões,
 embutido na imagem e verificado por SHA-256. Avaliação e justificativa em `docs/VETORML-02.md`;
 avaliação reproduzível em `eval/` (corpus e perguntas fictícios).
+
+## Homologação e integração
+
+- [VETORML-05](docs/VETORML-05.md) registra o escopo homologado, os resultados e as pendências.
+- [Contrato VetorLeads](docs/integrations/vetorleads.md) cobre autenticação, idempotência, feedback e avaliação em shadow mode.
+- `/health` verifica o processo e `/ready` verifica a conexão e o pgvector, com a revisão do schema.
+- Os logs JSON de acesso usam o campo `route` para o padrão da rota e `request_id` para correlação. Agregue erros pelo status HTTP. Conte decisões persistidas pelo evento `decision_completed` e derive as taxas a partir de `classification_fallback` e `needs_review`. Latência por etapa está em `timings_ms` e consumo generativo em `provider_usage`. O `trace_id` serve para investigação no log e deve ficar fora das dimensões de agregação. Use as métricas já disponíveis no host Docker para CPU e memória de cada serviço.

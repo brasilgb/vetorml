@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from tests.conftest import auth_h, build_engine, drain, migrator_settings, scalar
@@ -413,3 +414,24 @@ def test_search_filter_by_base(client: TestClient, ktokens: dict[str, str], know
 def test_text_search_ignores_accents(client: TestClient, ktokens: dict[str, str], knowledge: dict[str, int]) -> None:
     out = search(client, ktokens["kw"], "t-100", "restauracao backup", mode="text")
     assert out["results"] and out["results"][0]["source"]["document_id"] == knowledge["doc:vetoros"]
+
+
+def test_pgvector_enforces_active_model_dimension(knowledge: dict[str, int]) -> None:
+    engine = build_engine(migrator_settings())
+    try:
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
+            dimensions = connection.execute(text("""
+                SELECT DISTINCT vector_dims(c.embedding), m.dimension
+                FROM vetorml.knowledge_chunks c
+                JOIN vetorml.embedding_models m ON m.id = c.embedding_model_id
+                WHERE m.active
+            """)).all()
+            assert dimensions == [(384, 384)]
+            with pytest.raises(DBAPIError, match="dimensão do embedding incompatível"):
+                connection.execute(text("""
+                    UPDATE vetorml.knowledge_chunks SET embedding = '[1,2,3]'::vector
+                    WHERE id = (SELECT min(id) FROM vetorml.knowledge_chunks)
+                """))
+    finally:
+        engine.dispose()

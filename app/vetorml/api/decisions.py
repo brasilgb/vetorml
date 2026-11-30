@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import time
 import uuid
 from typing import Annotated, Literal
@@ -26,6 +27,7 @@ ManageScope = Annotated[Scope, Depends(require_permission("decisions:manage"))]
 IdempotencyKey = Annotated[str | None, Header(pattern=r"^[A-Za-z0-9._:-]{1,128}$")]
 ConfigSlug = Annotated[str, Path(pattern=SLUG_PATTERN)]
 ENGINE = "1.0.0"
+logger = logging.getLogger("vetorml.decisions")
 
 
 class EvaluateIn(ClassifyIn):
@@ -131,6 +133,7 @@ def evaluate(body: EvaluateIn, scope: EvaluateScope, session: DbSession,
         raise HTTPException(422, "A avaliação usa o catálogo completo de intenções.")
     classified = classify_scoped(body.model_copy(update={"external_ref": None}), scope, session)
     related = tuple(item.slug for item in classified.secondary_intents)
+    policy_started = time.perf_counter()
     policies = []
     mandatory = []
     policy_version = f"builtin@{ENGINE}"
@@ -150,18 +153,31 @@ def evaluate(body: EvaluateIn, scope: EvaluateScope, session: DbSession,
     catalog = set(session.scalars(text("SELECT slug FROM vetorml.decision_actions WHERE active")))
     settings = get_settings()
     usage = None
+    policy_ms = (time.perf_counter() - policy_started) * 1000
+    evidence_ms = 0.0
+    generative_ms = 0.0
+
+    def recover() -> list[Reference]:
+        nonlocal evidence_ms
+        evidence_started = time.perf_counter()
+        try:
+            return evidence_for(session, scope, body)
+        finally:
+            evidence_ms += (time.perf_counter() - evidence_started) * 1000
 
     def generate(refs: list[Reference]) -> str | None:
-        nonlocal usage
+        nonlocal usage, generative_ms
+        generation_started = time.perf_counter()
         reply, usage = providers.compose(settings.generative_provider, refs, settings.generative_timeout_s,
                                          settings.generative_max_tokens)
+        generative_ms += (time.perf_counter() - generation_started) * 1000
         return reply
 
     resolution = DecisionEngine().evaluate(
         intent=classified.primary_intent, review_reasons=classified.review_reasons, channel=body.channel,
         handoff_requested=body.handoff_requested or "atendimento_humano" in related,
         policies=policies, mandatory=mandatory, approved_response=approved,
-        recover=lambda: evidence_for(session, scope, body), generate=generate, action_catalog=catalog,
+        recover=recover, generate=generate, action_catalog=catalog,
         can_suggest=bool(policies), can_generate=settings.generative_enabled,
         can_read_knowledge=scope.can("knowledge:search"), can_clarify=body.language == "pt-BR", related_intents=related,
     )
@@ -174,6 +190,7 @@ def evaluate(body: EvaluateIn, scope: EvaluateScope, session: DbSession,
         duration_ms=round((time.perf_counter() - started) * 1000, 1),
     )
     # A classificação entra antes do SQL textual que depende da sua chave estrangeira.
+    persistence_started = time.perf_counter()
     session.flush()
     params = {**store.scope_values(scope), "trace": result.trace_id}
     session.execute(text("""
@@ -190,6 +207,21 @@ def evaluate(body: EvaluateIn, scope: EvaluateScope, session: DbSession,
         """), {**params, **usage.model_dump()})
     response = visible_outcome(session, scope, result.model_dump())
     session.commit()
+    logger.info("decision_completed", extra={"fields": {
+        "trace_id": str(result.trace_id),
+        "strategy": result.strategy,
+        "needs_review": result.needs_review,
+        "classification_fallback": "degraded" in classified.review_reasons,
+        "provider_usage": usage.model_dump() if usage is not None else None,
+        "timings_ms": {
+            "classification": classified.timings_ms,
+            "policy": round(policy_ms, 2),
+            "evidence": round(evidence_ms, 2),
+            "generation": round(generative_ms, 2),
+            "persistence": round((time.perf_counter() - persistence_started) * 1000, 2),
+            "total": round((time.perf_counter() - started) * 1000, 2),
+        },
+    }})
     return response
 
 
