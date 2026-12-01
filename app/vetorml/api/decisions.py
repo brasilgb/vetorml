@@ -4,10 +4,11 @@ import hashlib
 import logging
 import time
 import uuid
+from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Response
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -34,6 +35,9 @@ class EvaluateIn(ClassifyIn):
     model_config = ConfigDict(extra="forbid")
     language: str = Field(default="pt-BR", pattern=r"^[a-z]{2,3}(?:-[A-Z]{2})?$")
     handoff_requested: bool = False
+    conversation_ref: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$",
+        description="Hash opaco da conversa no consumidor. Agrupa mensagens sem expor identificadores.")
 
 
 class EvidenceExcerpt(Reference):
@@ -195,10 +199,12 @@ def evaluate(body: EvaluateIn, scope: EvaluateScope, session: DbSession,
     params = {**store.scope_values(scope), "trace": result.trace_id}
     session.execute(text("""
         INSERT INTO vetorml.decisions (trace_id, application_slug, tenant_id, client_id, idempotency_key,
-            request_fingerprint, engine_version, classification_trace_id, outcome)
-        VALUES (:trace, :app, :tenant, :client, :key, :fingerprint, :version, :classification, CAST(:outcome AS jsonb))
+            request_fingerprint, engine_version, classification_trace_id, outcome, conversation_ref)
+        VALUES (:trace, :app, :tenant, :client, :key, :fingerprint, :version, :classification, CAST(:outcome AS jsonb),
+            :conversation)
     """), {**params, "key": idempotency_key, "fingerprint": fingerprint, "version": ENGINE,
-           "classification": classified.trace_id, "outcome": result.model_dump_json()})
+           "classification": classified.trace_id, "outcome": result.model_dump_json(),
+           "conversation": body.conversation_ref})
     if usage is not None:
         session.execute(text("""
             INSERT INTO vetorml.decision_provider_usage (application_slug, tenant_id, trace_id, provider, status,
@@ -301,22 +307,58 @@ def get_decision(trace_id: uuid.UUID, scope: ReadScope, session: DbSession) -> D
 
 
 class Feedback(BaseModel):
+    """Avaliação explícita (rating) ou sinal humano implícito da interface do consumidor (signal)."""
+
     model_config = ConfigDict(extra="forbid")
-    rating: Literal["helpful", "unhelpful", "incorrect", "escalation_needed"]
+    rating: Literal["helpful", "unhelpful", "incorrect", "escalation_needed"] | None = None
+    signal: Literal["folder_spam", "folder_not_spam", "folder_deleted", "folder_restored"] | None = None
+    event_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9:_-]{16,128}$",
+                                  description="Id estável do evento no consumidor; reenvios são idempotentes.")
+    occurred_at: datetime | None = Field(default=None, description="Quando o sinal ocorreu no consumidor.")
+
+    @model_validator(mode="after")
+    def one_kind(self) -> Feedback:
+        if (self.rating is None) == (self.signal is None):
+            raise ValueError("Informe rating ou signal, não os dois.")
+        if self.signal is not None and (self.event_key is None or self.occurred_at is None):
+            raise ValueError("Sinais exigem event_key e occurred_at.")
+        if self.occurred_at is not None and self.occurred_at.tzinfo is None:
+            raise ValueError("occurred_at exige fuso horário.")
+        return self
 
 
-class DecisionFeedbackOut(Feedback):
+class DecisionFeedbackOut(BaseModel):
     feedback_id: uuid.UUID
     trace_id: uuid.UUID
+    rating: str | None = None
+    signal: str | None = None
+    replayed: bool = False
 
 
-@router.post("/{trace_id}/feedback", status_code=201, response_model=DecisionFeedbackOut)
-def submit_feedback(trace_id: uuid.UUID, body: Feedback, scope: FeedbackScope, session: DbSession) -> DecisionFeedbackOut:
+@router.post("/{trace_id}/feedback", status_code=201, response_model=DecisionFeedbackOut,
+             responses={200: {"description": "Evento já registrado."}, 409: {"description": "event_key já usado."}})
+def submit_feedback(trace_id: uuid.UUID, body: Feedback, scope: FeedbackScope, session: DbSession,
+                    response: Response) -> DecisionFeedbackOut:
     get_stored(session, scope, trace_id)
     feedback_id = uuid.uuid4()
-    session.execute(text("""
-        INSERT INTO vetorml.decision_feedback (feedback_id, application_slug, tenant_id, trace_id, client_id, rating)
-        VALUES (:feedback, :app, :tenant, :trace, :client, :rating)
-    """), {**store.scope_values(scope), "trace": trace_id, "feedback": feedback_id, "rating": body.rating})
+    inserted = session.execute(text("""
+        INSERT INTO vetorml.decision_feedback (feedback_id, application_slug, tenant_id, trace_id, client_id, rating,
+            signal, event_key, occurred_at)
+        VALUES (:feedback, :app, :tenant, :trace, :client, :rating, :signal, :event, :occurred)
+        ON CONFLICT (application_slug, tenant_id, event_key) DO NOTHING
+    """), {**store.scope_values(scope), "trace": trace_id, "feedback": feedback_id, "rating": body.rating,
+           "signal": body.signal, "event": body.event_key, "occurred": body.occurred_at}).rowcount
+    if not inserted:
+        # Mesmo evento entregue de novo (retentativa ou concorrência): devolve o registro original.
+        previous = session.execute(text("""
+            SELECT feedback_id, trace_id, signal FROM vetorml.decision_feedback
+            WHERE application_slug = :app AND tenant_id = :tenant AND event_key = :event
+        """), {**store.scope_values(scope), "event": body.event_key}).one()
+        session.rollback()
+        if previous.trace_id != trace_id or previous.signal != body.signal:
+            raise HTTPException(409, "event_key já usado com outro sinal ou decisão.")
+        response.status_code = 200
+        return DecisionFeedbackOut(feedback_id=previous.feedback_id, trace_id=trace_id, signal=body.signal,
+                                   replayed=True)
     session.commit()
-    return DecisionFeedbackOut(feedback_id=feedback_id, trace_id=trace_id, rating=body.rating)
+    return DecisionFeedbackOut(feedback_id=feedback_id, trace_id=trace_id, rating=body.rating, signal=body.signal)

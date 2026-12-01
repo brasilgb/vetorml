@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from argparse import Namespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,6 +17,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from tests.conftest import auth_h, build_engine, migrator_settings
+from vetorml import cli
 from vetorml.classification.supervised import EMBEDDING_REVISION, load_verified
 from vetorml.models import ApiClient, ClientTenantGrant
 from vetorml.security import generate_token, hash_token
@@ -73,6 +75,25 @@ def test_unknown_message(client: TestClient, ctokens: dict[str, str]) -> None:
     body = _classify(client, ctokens["cc"], "t-100", "a reunião do condomínio é na quinta").json()
     if body["unknown"]:
         assert body["primary_intent"]["slug"] == "intencao_desconhecida" and body["needs_review"]
+
+
+def test_classification_metrics_scope(client, ctokens, monkeypatch, capsys) -> None:
+    response = _classify(client, ctokens["cw"], "t-101", "Qual é o preço do plano?")
+    assert response.status_code == 200
+    engine = build_engine(migrator_settings())
+    monkeypatch.setattr(cli, "_session", lambda: Session(engine))
+    try:
+        cli.cmd_classification_metrics(Namespace(application="vetorleads", tenant="t-101"))
+        rows = json.loads(capsys.readouterr().out)["classifications"]
+        assert sum(row["total"] for row in rows) == 1
+        assert rows[0]["channel"] == "whatsapp"
+        assert rows[0]["p95_ms"] >= 0
+        cli.cmd_classification_metrics(Namespace(application="vetorsales", tenant="t-101"))
+        assert json.loads(capsys.readouterr().out) == {
+            "classifications": [], "feedback": [], "signals": [], "provider_errors": 0,
+            "reviewed_accuracy": {"reviewed": 0, "correct": 0, "rate": None}}
+    finally:
+        engine.dispose()
 
 
 def test_permissions_and_scope(client: TestClient, ctokens: dict[str, str]) -> None:

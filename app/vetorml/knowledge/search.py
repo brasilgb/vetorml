@@ -127,6 +127,19 @@ SELECT c.id, c.content, c.section, c.page, c.ordinal, c.document_id, d.title, d.
 """)
 
 
+MIN_LEXEMES_FOR_LEXICAL_SUPPORT = 2
+
+
+def lexical_support(lexemes: int, hits: int, settings: Settings) -> bool:
+    """Apoio lexical ao atalho de similaridade intermediária (VETORML-09.2).
+
+    Uma pergunta que só tem um termo útil ("Como ajusto isso?" → ajust) teria cobertura 1,0 com qualquer trecho
+    que contenha esse termo: a cobertura não discrimina. Nesses casos vale só o limiar vetorial principal.
+    """
+    return (lexemes >= MIN_LEXEMES_FOR_LEXICAL_SUPPORT
+            and hits / lexemes >= settings.search_min_lexical_coverage)
+
+
 def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider, base_ids: list[int], query: str,
            top_k: int, mode: Mode, include_below_threshold: bool) -> SearchOutcome:
     model = check_active(session.scalar(select(EmbeddingModel).where(EmbeddingModel.active.is_(True))), provider)
@@ -158,7 +171,7 @@ def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider
         else:
             h.evidence = h.vector_similarity >= settings.search_min_similarity or (
                 h.vector_similarity >= settings.search_min_similarity_lexical
-                and coverage >= settings.search_min_lexical_coverage)
+                and lexical_support(len(lexemes), r.lex_hits, settings))
         hits.append(h)
 
     if mode == "vector":

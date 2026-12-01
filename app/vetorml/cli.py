@@ -13,7 +13,7 @@ from datetime import datetime
 
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select, text
 from sqlalchemy.orm import Session
 
 from vetorml.config import Settings
@@ -259,6 +259,70 @@ def cmd_add_intent_rule(args: argparse.Namespace) -> None:
         print(rule.id)
 
 
+def cmd_classification_metrics(args: argparse.Namespace) -> None:
+    result = ClassificationResult
+    feedback = ClassificationFeedback
+    confidence = case(
+        (result.score < 0.5, "0–0.49"),
+        (result.score < 0.8, "0.5–0.79"),
+        else_="0.8–1",
+    )
+    with _session() as s:
+        classifications = s.execute(
+            select(
+                result.channel,
+                result.primary_intent,
+                confidence.label("score_band"),
+                func.count().label("total"),
+                func.count().filter(result.unknown).label("inconclusive"),
+                func.count().filter(result.needs_review).label("needs_review"),
+                func.count().filter(result.degraded).label("degraded"),
+                func.avg(result.duration_ms).label("mean_ms"),
+                func.percentile_cont(0.95).within_group(result.duration_ms).label("p95_ms"),
+            )
+            .where(result.application_slug == args.application, result.tenant_id == args.tenant)
+            .group_by(result.channel, result.primary_intent, confidence)
+            .order_by(result.channel, result.primary_intent, confidence)
+        ).mappings().all()
+        reviews = s.execute(
+            select(
+                feedback.status,
+                feedback.source_reliability,
+                func.count().label("total"),
+                func.count().filter(feedback.decision_trace_id.is_not(None)).label("linked_to_decision"),
+                func.count().filter(feedback.is_correct).label("reported_correct"),
+            )
+            .where(feedback.application_slug == args.application, feedback.tenant_id == args.tenant)
+            .group_by(feedback.status, feedback.source_reliability)
+            .order_by(feedback.status, feedback.source_reliability)
+        ).mappings().all()
+        scope = {"app": args.application, "tenant": args.tenant}
+        signals = s.execute(text("""
+            SELECT signal, count(*) AS total, count(DISTINCT trace_id) AS decisions
+            FROM vetorml.decision_feedback
+            WHERE application_slug = :app AND tenant_id = :tenant AND signal IS NOT NULL
+            GROUP BY signal ORDER BY signal
+        """), scope).mappings().all()
+        provider_errors = s.scalar(text("""
+            SELECT count(*) FROM vetorml.decision_provider_usage
+            WHERE application_slug = :app AND tenant_id = :tenant AND status <> 'ok'
+        """), scope)
+        reviewed = s.execute(
+            select(func.count(), func.count().filter(feedback.is_correct))
+            .where(feedback.application_slug == args.application, feedback.tenant_id == args.tenant,
+                   feedback.status.in_(("approved", "incorporated")), feedback.source_reliability == "verified")
+        ).one()
+    print(json.dumps({
+        "classifications": [dict(row) for row in classifications],
+        "feedback": [dict(row) for row in reviews],
+        "signals": [dict(row) for row in signals],
+        "provider_errors": provider_errors,
+        # Precisão só sobre revisões humanas verificadas; sem revisões, null (nunca 0 ou 100% enganosos).
+        "reviewed_accuracy": {"reviewed": reviewed[0], "correct": reviewed[1],
+                              "rate": round(reviewed[1] / reviewed[0], 4) if reviewed[0] else None},
+    }, ensure_ascii=False, default=float))
+
+
 def cmd_feedback_list(args: argparse.Namespace) -> None:
     with _session() as s:
         q = (select(ClassificationFeedback, ClassificationResult.primary_intent)
@@ -325,6 +389,18 @@ def cmd_export_feedback(args: argparse.Namespace) -> None:
                               "labels": labels}, ensure_ascii=False))
 
 
+def cmd_export_dataset(args: argparse.Namespace) -> None:
+    """Dataset versionado e reprodutível de um único escopo (VETORML-09.2). Não treina."""
+    from vetorml import dataset
+
+    as_of = datetime.fromisoformat(args.as_of)
+    with _session() as s:
+        data = dataset.build(s, args.application, args.tenant, as_of, args.seed)
+    manifest = dataset.write(data, Path(args.out), args.version)
+    print(json.dumps({key: manifest[key] for key in ("version", "content_sha256", "files", "stats")},
+                     ensure_ascii=False))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="vetorml.cli")
     sub = parser.add_subparsers(required=True)
@@ -380,6 +456,20 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("queue-status").set_defaults(func=cmd_queue_status)
 
     sub.add_parser("list-clients").set_defaults(func=cmd_list_clients)
+
+    p = sub.add_parser("classification-metrics")
+    p.add_argument("--application", required=True)
+    p.add_argument("--tenant", required=True)
+    p.set_defaults(func=cmd_classification_metrics)
+
+    p = sub.add_parser("export-dataset")
+    p.add_argument("--application", required=True)
+    p.add_argument("--tenant", required=True)
+    p.add_argument("--as-of", required=True, help="Corte ISO 8601 com fuso, ex.: 2026-12-01T00:00:00+00:00")
+    p.add_argument("--seed", default="vetorml-split-v1")
+    p.add_argument("--out", required=True, help="Diretório base; a versão vira subdiretório novo.")
+    p.add_argument("--version", help="Rótulo da versão (padrão: prefixo do hash do conteúdo).")
+    p.set_defaults(func=cmd_export_dataset)
 
     p = sub.add_parser("list-intents")
     p.add_argument("--application")
