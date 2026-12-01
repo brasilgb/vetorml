@@ -63,5 +63,49 @@ Cabeçalhos: `Authorization: Bearer <token>` e `X-Tenant-ID: <tenant técnico>`.
   até um limite configurável; depois `failed`.
 - 401, 403, 404 (no envio) e 422: `failed` sem retentativa automática (erro de configuração ou contrato).
 - Comando de reconciliação: reenvia tudo (deduplicado pelo hash) e exclui documentos remotos sem origem publicada.
+- **409 `stale_source_version` no evento mais recente do documento (VETORML-12):** a fonte oficial foi restaurada de
+  backup e os ids da outbox recomeçaram abaixo da versão já aplicada. Se não existe evento local mais novo para o
+  documento, reenviar **uma vez** com `source_version = <source_version da resposta> + 1` e guardar a versão aplicada;
+  os envios seguintes usam `max(id do evento, última aplicada + 1)`. Se existe evento mais novo, o 409 é superação normal.
 
 Implementação de referência: VetorLeads `App\Services\VetorMl\KnowledgeSync` e `php artisan vetorml:knowledge-sync`.
+
+## Assistente de conhecimento: leitura (VETORML-12)
+
+- **Credenciais separadas.** A sincronização usa `knowledge:manage + knowledge:write + knowledge:read` e não busca.
+  O assistente usa uma credencial só com `knowledge:search`, no mesmo tenant técnico (`platform`).
+- **Concessão no VetorML.** Uma única concessão da base do manual para `<aplicação>/platform`
+  (`cli grant-base <id> --application <app> --tenant platform`). Ela não dá acesso a bases de outras aplicações nem
+  a bases privadas de tenants: as duas devolvem 404, e o RLS é a segunda barreira.
+- **Concessão por tenant na aplicação.** O manual é conteúdo do produto, igual para todos. Quem pode usar o assistente
+  é decidido pela aplicação (tenant ativo, membro ativo), com registro idempotente e auditável e reconciliação com
+  `--dry-run`. O VetorML não precisa conhecer cada tenant para isso.
+- **Regra de resposta (extrativa).** `POST /v1/knowledge/search` com `knowledge_base_ids=[base do manual]`, `top_k=5`
+  e `mode=hybrid`. Vale o primeiro resultado com `evidence=true` cujo `external_id` é um tópico **publicado
+  localmente**. Nenhum resultado assim = abstenção. Os passos e o texto vêm do tópico local. A rota interna só é
+  oferecida se existir e se o usuário passar nos middlewares dela.
+- **Falha do VetorML** (timeout, 401, 5xx): o assistente fica indisponível e a busca local da Central continua.
+  Nenhuma outra operação depende dele.
+- **Privacidade.** A aplicação guarda só o hash e o tamanho da pergunta, o tópico, o resultado, a latência e a
+  avaliação útil/não útil. O VetorML já registra só o hash da consulta.
+
+Implementação de referência: VetorLeads `App\Services\HelpAssistant\KnowledgeAssistant`, `TopicLinks`,
+`App\Services\VetorMl\KnowledgeAccess` e `php artisan vetorml:knowledge-grants [--dry-run]`.
+Avaliação: `scripts/assistant-eval.sh` com `eval/vetorleads-assistant-v1.json`.
+
+## Adesão das demais aplicações (auditoria de 01/12/2026)
+
+| Aplicação | Manual | Importação | Pronto para aderir? |
+|---|---|---|---|
+| VetorOS | `public/documentation/doc-vetoros.json`, 34 tópicos com `content` HTML, gerado de `doc-vetoros.html` (`vetoros:export-manual`) | Admin `/admin/help-topics` | Sim, com ajustes |
+| VetorSales | `public/documentation/manual-vetorsales.json`, 17 seções em blocos (`paragraph`, `subtitle`, `list`, `steps`, `callout`) | Admin | Sim, com ajustes |
+| VetorSmart | Não tem manual nem Central de Ajuda | — | Não: falta documentação |
+| VetorFlex | Não tem manual nem Central de Ajuda | — | Não: falta documentação |
+| ABrasilSistemas | Não tem manual de produto (só auditoria SEO) | — | Não |
+| VetorChat | Sem repositório próprio nesta VPS (só o widget embutido nos sites) | — | Não |
+
+**Ajustes antes de aderir:**
+
+- **Exclusão em massa.** Os importadores do VetorOS e do VetorSales removem tópicos com `HelpTopic::whereNotIn(...)->delete()`. Essa chamada não dispara eventos de modelo, então uma outbox baseada em `saved/deleted` perderia as exclusões. Gravar o evento de exclusão de cada slug removido, na mesma transação, ou excluir modelo a modelo.
+- **Formato.** O VetorSales precisa converter os blocos para o payload `vetor-knowledge-topic/1`: Markdown com `## subtítulo`, listas e passos numerados. O VetorOS envia HTML, que o extrator já aceita, mas sem as seções `Passo a passo` a resposta extrativa fica só com o resumo.
+- **Reaproveitamento.** Copiar o par outbox + `KnowledgeSync` e o `KnowledgeAssistant`, trocando só a aplicação, a base, o mapeamento de rotas e o formato do tópico. Um pacote Composer compartilhado só se justifica quando a segunda aplicação aderir.
