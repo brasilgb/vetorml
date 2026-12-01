@@ -110,6 +110,8 @@ class KnowledgeDocument(Base):
     current_version_id: Mapped[int | None] = mapped_column(BigInteger)
     latest_version: Mapped[int] = mapped_column(Integer, default=0)
     metadata_: Mapped[dict[str, object]] = mapped_column("metadata", JSONB, default=dict)
+    # VETORML-11: versão monotônica da fonte oficial (evento da aplicação); protege contra envios fora de ordem.
+    source_version: Mapped[int | None] = mapped_column(BigInteger)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

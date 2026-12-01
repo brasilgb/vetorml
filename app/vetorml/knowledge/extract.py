@@ -106,6 +106,12 @@ def _md_inline(text: str) -> str:
 
 def extract_markdown(text: str) -> Extracted:
     c = _Collector()
+    _feed_markdown(c, text)
+    return c.out
+
+
+def _feed_markdown(c: _Collector, text: str, offset: int = 0) -> None:
+    """Markdown → seções. offset desloca os níveis de título (Markdown aninhado em JSON)."""
     buf: list[str] = []
     fence = False
 
@@ -122,11 +128,10 @@ def extract_markdown(text: str) -> Extracted:
         m = None if fence else _MD_HEADING.match(line)
         if m:
             flush()
-            c.heading(len(m.group(1)), _md_inline(m.group(2)))
+            c.heading(len(m.group(1)) + offset, _md_inline(m.group(2)))
         else:
             buf.append(re.sub(r"^\s{0,3}(?:[-*+]|\d+[.)])\s+", "- ", line) if not fence else line)
     flush()
-    return c.out
 
 
 # ---------------------------------------------------------------- HTML
@@ -270,6 +275,9 @@ _BODY_KEYS = ("content", "conteudo", "conteúdo", "text", "texto", "body", "desc
 _LIST_KEYS = ("sections", "secoes", "seções", "items", "itens", "faq", "children", "documents", "entries")
 
 
+_MD_BODY = re.compile(r"(?m)^#{1,6}\s+\S")
+
+
 def _first(obj: dict[str, object], keys: tuple[str, ...]) -> object | None:
     lowered = {k.lower(): v for k, v in obj.items()}
     for k in keys:
@@ -307,7 +315,11 @@ def _walk_json(c: _Collector, node: object, level: int, depth: int) -> None:
         if lines:
             c.text("\n".join(lines))
     if isinstance(body, str):
-        c.text(body)
+        if _MD_BODY.search(body):
+            # Conteúdo em Markdown (ex.: tópicos de manual): os títulos internos viram subseções.
+            _feed_markdown(c, body, offset=level)
+        else:
+            c.text(body)
     elif isinstance(body, list):
         c.text("\n".join(str(x) for x in body if isinstance(x, (str, int, float))))
     children = _first(node, _LIST_KEYS)

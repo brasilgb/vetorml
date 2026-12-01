@@ -326,6 +326,9 @@
      "429": {
       "description": "Limite de requisições excedido."
      },
+     "409": {
+      "description": "source_version anterior à já aplicada (code=stale_source_version)."
+     },
      "200": {
       "description": "Duplicado: nada reprocessado.",
       "content": {
@@ -341,6 +344,130 @@
      },
      "422": {
       "description": "Arquivo inválido."
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "List Documents",
+    "description": "Documentos de uma base visível (reconciliação da fonte oficial). Paginação por id crescente.",
+    "operationId": "list_documents_v1_knowledge_documents_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "knowledge_base_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 1,
+       "title": "Knowledge Base Id"
+      }
+     },
+     {
+      "name": "external_id_prefix",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 200,
+         "pattern": "^[\\w.:/@#-]{1,200}$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "External Id Prefix"
+      }
+     },
+     {
+      "name": "include_deleted",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Deleted"
+      }
+     },
+     {
+      "name": "after_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 4611686018427387904,
+       "minimum": 0,
+       "default": 0,
+       "title": "After Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "x-tenant-id",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+       "description": "Tenant em nome do qual a chamada é feita.",
+       "title": "X-Tenant-Id"
+      },
+      "description": "Tenant em nome do qual a chamada é feita."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentPage"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credencial ausente ou inválida."
+     },
+     "403": {
+      "description": "Tenant fora da concessão ou permissão ausente."
+     },
+     "404": {
+      "description": "Não encontrado (ou fora do escopo da credencial)."
+     },
+     "429": {
+      "description": "Limite de requisições excedido."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
      }
     }
    }
@@ -442,6 +569,26 @@
       }
      },
      {
+      "name": "source_version",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 4611686018427387904,
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Versão monotônica da fonte oficial. Menor que a já aplicada: 409 e o documento permanece.",
+       "title": "Source Version"
+      },
+      "description": "Versão monotônica da fonte oficial. Menor que a já aplicada: 409 e o documento permanece."
+     },
+     {
       "name": "x-tenant-id",
       "in": "header",
       "required": true,
@@ -476,6 +623,9 @@
      },
      "429": {
       "description": "Limite de requisições excedido."
+     },
+     "409": {
+      "description": "source_version anterior à já aplicada (code=stale_source_version)."
      },
      "422": {
       "description": "Validation Error",
@@ -2033,6 +2183,12 @@
        }
       }
      },
+     "200": {
+      "description": "Evento já registrado."
+     },
+     "409": {
+      "description": "event_key já usado."
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2296,6 +2452,20 @@
       ],
       "title": "Metadata",
       "description": "Objeto JSON (até 8 KB)."
+     },
+     "source_version": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 4.611686018427388e+18,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Version",
+      "description": "Versão monotônica da fonte oficial (exige external_id). Menor que a já aplicada: 409."
      }
     },
     "type": "object",
@@ -2559,16 +2729,6 @@
    },
    "DecisionFeedbackOut": {
     "properties": {
-     "rating": {
-      "type": "string",
-      "enum": [
-       "helpful",
-       "unhelpful",
-       "incorrect",
-       "escalation_needed"
-      ],
-      "title": "Rating"
-     },
      "feedback_id": {
       "type": "string",
       "format": "uuid",
@@ -2578,12 +2738,37 @@
       "type": "string",
       "format": "uuid",
       "title": "Trace Id"
+     },
+     "rating": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rating"
+     },
+     "signal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signal"
+     },
+     "replayed": {
+      "type": "boolean",
+      "title": "Replayed",
+      "default": false
      }
     },
-    "additionalProperties": false,
     "type": "object",
     "required": [
-     "rating",
      "feedback_id",
      "trace_id"
     ],
@@ -2847,6 +3032,17 @@
       ],
       "title": "Checksum"
      },
+     "source_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Version"
+     },
      "metadata": {
       "additionalProperties": true,
       "type": "object",
@@ -2897,6 +3093,7 @@
      "current_version",
      "latest_version",
      "checksum",
+     "source_version",
      "metadata",
      "created_at",
      "updated_at",
@@ -2904,6 +3101,141 @@
      "versions"
     ],
     "title": "DocumentOut"
+   },
+   "DocumentPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentSummary"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_after_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next After Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "next_after_id"
+    ],
+    "title": "DocumentPage"
+   },
+   "DocumentSummary": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "current_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Version"
+     },
+     "latest_version": {
+      "type": "integer",
+      "title": "Latest Version"
+     },
+     "checksum": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checksum"
+     },
+     "source_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Version"
+     },
+     "metadata": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Metadata"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "deleted_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deleted At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "external_id",
+     "title",
+     "source",
+     "status",
+     "current_version",
+     "latest_version",
+     "checksum",
+     "source_version",
+     "metadata",
+     "updated_at",
+     "deleted_at"
+    ],
+    "title": "DocumentSummary",
+    "description": "Item da listagem para reconciliação: sem conteúdo, só identificação, hash e estado."
    },
    "EvaluateIn": {
     "properties": {
@@ -2969,6 +3301,19 @@
       "type": "boolean",
       "title": "Handoff Requested",
       "default": false
+     },
+     "conversation_ref": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conversation Ref",
+      "description": "Hash opaco da conversa no consumidor. Agrupa mensagens sem expor identificadores."
      }
     },
     "additionalProperties": false,
@@ -3058,22 +3403,70 @@
    "Feedback": {
     "properties": {
      "rating": {
-      "type": "string",
-      "enum": [
-       "helpful",
-       "unhelpful",
-       "incorrect",
-       "escalation_needed"
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "helpful",
+         "unhelpful",
+         "incorrect",
+         "escalation_needed"
+        ]
+       },
+       {
+        "type": "null"
+       }
       ],
       "title": "Rating"
+     },
+     "signal": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "folder_spam",
+         "folder_not_spam",
+         "folder_deleted",
+         "folder_restored"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signal"
+     },
+     "event_key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9:_-]{16,128}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Key",
+      "description": "Id estável do evento no consumidor; reenvios são idempotentes."
+     },
+     "occurred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred At",
+      "description": "Quando o sinal ocorreu no consumidor."
      }
     },
     "additionalProperties": false,
     "type": "object",
-    "required": [
-     "rating"
-    ],
-    "title": "Feedback"
+    "title": "Feedback",
+    "description": "Avaliação explícita (rating) ou sinal humano implícito da interface do consumidor (signal)."
    },
    "FeedbackIn": {
     "properties": {
@@ -4516,7 +4909,7 @@
      "lexical_coverage": {
       "type": "number",
       "title": "Lexical Coverage",
-      "description": "Fração dos termos da pergunta presentes no fragmento."
+      "description": "Fração dos termos da pergunta presentes no fragmento (sem os termos genéricos quando VETORML_SEARCH_IGNORE_GENERIC_LEXEMES=true)."
      },
      "evidence": {
       "type": "boolean",

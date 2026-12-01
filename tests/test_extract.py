@@ -136,3 +136,11 @@ def test_isolated_extraction_ok_and_pdf_without_text(corpus: dict[str, CorpusDoc
 
     with pytest.raises(PermanentError, match="OCR"):
         extract_isolated("pdf", make_pdf([[]], "vazio"), timeout_s=30, memory_mb=512)
+
+
+def test_json_markdown_body_becomes_sections() -> None:
+    """VETORML-11: tópicos de manual trazem Markdown no campo content; os títulos viram subseções."""
+    data = json.dumps({"title": "Leads", "content": "Intro.\n\n## Objetivo\nTexto A\n\n## Passos\n1. um\n2. dois"}).encode()
+    out = extract(DocFormat.JSON, data)
+    assert [s.headings for s in out.segments] == [("Leads",), ("Leads", "Objetivo"), ("Leads", "Passos")]
+    assert out.segments[2].text == "- um\n- dois"

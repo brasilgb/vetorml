@@ -138,6 +138,22 @@ def enqueue(session: Session, kind: str, doc: KnowledgeDocument, version_id: int
     return job
 
 
+class StaleSourceVersion(Exception):
+    """Evento da fonte oficial mais antigo (ou conflitante) que o já aplicado a este external_id."""
+
+    def __init__(self, current: int) -> None:
+        super().__init__(f"source_version atual: {current}")
+        self.current = current
+
+
+def last_source_version(session: Session, base_id: int, external_id: str) -> int | None:
+    """Maior versão de origem já aplicada ao external_id, inclusive em documentos excluídos."""
+    return session.scalar(
+        select(func.max(KnowledgeDocument.source_version)).where(
+            KnowledgeDocument.knowledge_base_id == base_id, KnowledgeDocument.external_id == external_id)
+    )
+
+
 @dataclass(slots=True)
 class Upload:
     data: bytes
@@ -148,6 +164,7 @@ class Upload:
     source: str
     source_uri: str | None
     metadata: dict[str, object]
+    source_version: int | None = None
 
 
 @dataclass(slots=True)
@@ -180,20 +197,30 @@ def store_upload(session: Session, base: KnowledgeBase, up: Upload, actor: str, 
             .limit(1)
         )
 
+    last_source = (last_source_version(session, base.id, up.external_id)
+                   if up.source_version is not None and up.external_id else None)
+    if last_source is not None and up.source_version is not None and up.source_version < last_source:
+        raise StaleSourceVersion(last_source)
+
     if doc is not None:
         latest = session.scalar(
             select(KnowledgeDocumentVersion).where(KnowledgeDocumentVersion.document_id == doc.id,
                                                    KnowledgeDocumentVersion.version == doc.latest_version)
         )
         if latest is not None and latest.checksum == checksum and latest.status != "failed":
+            if up.source_version is not None and (doc.source_version or 0) < up.source_version:
+                doc.source_version = up.source_version  # avança a versão sem reprocessar nada
             return UploadResult(doc, latest, None, deduplicated=True, created=False)
+    if last_source is not None and up.source_version == last_source:
+        # Mesma versão de origem com conteúdo diferente: conflito, nunca sobrescreve.
+        raise StaleSourceVersion(last_source)
 
     created = doc is None
     if doc is None:
         doc = KnowledgeDocument(knowledge_base_id=base.id, external_id=up.external_id,
                                 title=(up.title or up.filename or "Documento sem título")[:300],
                                 source=up.source, source_uri=up.source_uri, status="pending", latest_version=0,
-                                metadata_=up.metadata, created_by=actor)
+                                metadata_=up.metadata, source_version=up.source_version, created_by=actor)
         session.add(doc)
         session.flush()
     else:
@@ -203,6 +230,8 @@ def store_upload(session: Session, base: KnowledgeBase, up: Upload, actor: str, 
             doc.source_uri = up.source_uri
         if up.metadata:
             doc.metadata_ = up.metadata
+        if up.source_version is not None:
+            doc.source_version = up.source_version
         doc.status = "pending"
     doc.latest_version += 1
     version = KnowledgeDocumentVersion(document_id=doc.id, knowledge_base_id=base.id, version=doc.latest_version,

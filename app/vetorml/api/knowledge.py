@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Query, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -102,11 +102,34 @@ class DocumentOut(BaseModel):
     current_version: int | None
     latest_version: int
     checksum: str | None
+    source_version: int | None
     metadata: dict[str, object]
     created_at: datetime
     updated_at: datetime
     deleted_at: datetime | None
     versions: list[VersionOut]
+
+
+class DocumentSummary(BaseModel):
+    """Item da listagem para reconciliação: sem conteúdo, só identificação, hash e estado."""
+
+    id: int
+    external_id: str | None
+    title: str
+    source: str
+    status: str
+    current_version: int | None
+    latest_version: int
+    checksum: str | None
+    source_version: int | None
+    metadata: dict[str, object]
+    updated_at: datetime
+    deleted_at: datetime | None
+
+
+class DocumentPage(BaseModel):
+    items: list[DocumentSummary]
+    next_after_id: int | None
 
 
 class JobOut(BaseModel):
@@ -202,7 +225,8 @@ def _doc_out(session: Session, doc: KnowledgeDocument, base: KnowledgeBase) -> D
         id=doc.id, knowledge_base_id=base.id, knowledge_base_scope=base.scope, application=base.application_slug,
         tenant_id=base.tenant_id, external_id=doc.external_id, title=doc.title, source=doc.source,
         source_uri=doc.source_uri, status=doc.status, current_version=current.version if current else None,
-        latest_version=doc.latest_version, checksum=latest.checksum if latest else None, metadata=doc.metadata_,
+        latest_version=doc.latest_version, checksum=latest.checksum if latest else None,
+        source_version=doc.source_version, metadata=doc.metadata_,
         created_at=doc.created_at, updated_at=doc.updated_at, deleted_at=doc.deleted_at,
         versions=[VersionOut(version=v.version, status=v.status, checksum=v.checksum, format=v.format,
                              filename=v.filename, size_bytes=v.size_bytes, extracted_chars=v.extracted_chars,
@@ -220,6 +244,15 @@ def _job_out(job: KnowledgeIngestionJob) -> JobOut:
 
 def _bad_request(msg: str) -> HTTPException:
     return HTTPException(status_code=422, detail=msg)
+
+
+def _stale(current: int) -> JSONResponse:
+    return JSONResponse(status_code=409, content={
+        "detail": "source_version anterior à já aplicada a este documento; nada foi alterado.",
+        "code": "stale_source_version", "source_version": current})
+
+
+_STALE = {409: {"description": "source_version anterior à já aplicada (code=stale_source_version)."}}
 
 
 # ---------------------------------------------------------------- bases
@@ -252,7 +285,8 @@ def list_bases(scope: ReadScope, session: DbSession) -> list[BaseOut]:
 # ---------------------------------------------------------------- documentos
 
 @router.post("/documents", status_code=202, response_model=DocumentAccepted,
-             responses={**_ERR, 200: {"model": DocumentAccepted, "description": "Duplicado: nada reprocessado."},
+             responses={**_ERR, **_STALE,
+                        200: {"model": DocumentAccepted, "description": "Duplicado: nada reprocessado."},
                         413: {"description": "Arquivo acima do limite."}, 422: {"description": "Arquivo inválido."}})
 def upload_document(
     scope: WriteScope,
@@ -265,6 +299,8 @@ def upload_document(
     source_uri: Annotated[str | None, Form(max_length=1000)] = None,
     format: Annotated[str | None, Form(max_length=20)] = None,  # noqa: A002 - nome do campo do contrato
     metadata: Annotated[str | None, Form(max_length=8192, description="Objeto JSON (até 8 KB).")] = None,
+    source_version: Annotated[int | None, Form(ge=0, le=2**62, description=(
+        "Versão monotônica da fonte oficial (exige external_id). Menor que a já aplicada: 409."))] = None,
 ) -> DocumentAccepted | JSONResponse:
     """Recebe e valida o documento; o processamento (extração, fragmentos, embeddings) é assíncrono no worker."""
     settings = get_settings()
@@ -285,25 +321,69 @@ def upload_document(
         if not isinstance(meta, dict):
             raise _bad_request("metadata deve ser um objeto JSON.")
 
+    if source_version is not None and not external_id:
+        raise _bad_request("source_version exige external_id.")
+
     base = service.get_writable_base(session, scope, knowledge_base_id)
     filename = (file.filename or "").rsplit("/", 1)[-1][:255] or None
     up = service.Upload(data=data, fmt=fmt.value, filename=filename, title=title, external_id=external_id,
-                        source=source, source_uri=source_uri, metadata=meta)
+                        source=source, source_uri=source_uri, metadata=meta, source_version=source_version)
     try:
         res = service.store_upload(session, base, up, scope.principal.client_name, settings.job_max_attempts)
+    except service.StaleSourceVersion as exc:
+        session.rollback()
+        return _stale(exc.current)
     except IntegrityError as exc:  # corrida entre dois envios do mesmo external_id
         session.rollback()
         raise HTTPException(status_code=409, detail="Envio concorrente do mesmo documento; tente novamente.") from exc
     if not res.deduplicated:
         service.audit(session, scope.principal.client_name, "document.upload", "knowledge_document", res.document.id,
                       scope.application, scope.tenant_id, request_id_var.get(), version=res.version.version,
-                      checksum=res.version.checksum, size=len(data), format=fmt.value, created=res.created)
+                      checksum=res.version.checksum, size=len(data), format=fmt.value, created=res.created,
+                      source_version=source_version)
     session.commit()
     out = DocumentAccepted(document=_doc_out(session, res.document, base),
                            job=_job_out(res.job) if res.job else None, deduplicated=res.deduplicated)
     if res.deduplicated:
         return JSONResponse(status_code=200, content=out.model_dump(mode="json"))
     return out
+
+
+@router.get("/documents", response_model=DocumentPage, responses=_ERR)
+def list_documents(
+    scope: ReadScope,
+    session: DbSession,
+    knowledge_base_id: Annotated[int, Query(ge=1, le=2**62)],
+    external_id_prefix: Annotated[str | None, Query(max_length=200, pattern=r"^[\w.:/@#-]{1,200}$")] = None,
+    include_deleted: bool = False,
+    after_id: Annotated[int, Query(ge=0, le=2**62)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+) -> DocumentPage:
+    """Documentos de uma base visível (reconciliação da fonte oficial). Paginação por id crescente."""
+    base = service.get_visible_base(session, scope, knowledge_base_id)
+    stmt = (
+        select(KnowledgeDocument, KnowledgeDocumentVersion.checksum)
+        .outerjoin(KnowledgeDocumentVersion, (KnowledgeDocumentVersion.document_id == KnowledgeDocument.id)
+                   & (KnowledgeDocumentVersion.version == KnowledgeDocument.latest_version))
+        .where(KnowledgeDocument.knowledge_base_id == base.id, KnowledgeDocument.id > after_id)
+        .order_by(KnowledgeDocument.id).limit(limit + 1)
+    )
+    if not include_deleted:
+        stmt = stmt.where(KnowledgeDocument.deleted_at.is_(None))
+    if external_id_prefix:
+        escaped = external_id_prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        stmt = stmt.where(KnowledgeDocument.external_id.like(escaped + "%", escape="\\"))
+    rows = session.execute(stmt).all()
+    page = rows[:limit]
+    current = {v_id: v for v_id, v in session.execute(
+        select(KnowledgeDocumentVersion.id, KnowledgeDocumentVersion.version).where(
+            KnowledgeDocumentVersion.id.in_([d.current_version_id for d, _ in page if d.current_version_id])))}
+    items = [DocumentSummary(
+        id=d.id, external_id=d.external_id, title=d.title, source=d.source, status=d.status,
+        current_version=current.get(d.current_version_id) if d.current_version_id else None,
+        latest_version=d.latest_version, checksum=checksum, source_version=d.source_version, metadata=d.metadata_,
+        updated_at=d.updated_at, deleted_at=d.deleted_at) for d, checksum in page]
+    return DocumentPage(items=items, next_after_id=page[-1][0].id if len(rows) > limit else None)
 
 
 @router.get("/documents/{document_id}", response_model=DocumentOut, responses=_ERR)
@@ -328,20 +408,33 @@ def reindex_document(document_id: IdPath, scope: WriteScope, session: DbSession)
     return _job_out(job)
 
 
-@router.delete("/documents/{document_id}", response_model=DocumentAccepted, responses=_ERR)
-def delete_document(document_id: IdPath, scope: WriteScope, session: DbSession) -> DocumentAccepted:
+@router.delete("/documents/{document_id}", response_model=DocumentAccepted, responses={**_ERR, **_STALE})
+def delete_document(
+    document_id: IdPath,
+    scope: WriteScope,
+    session: DbSession,
+    source_version: Annotated[int | None, Query(ge=0, le=2**62, description=(
+        "Versão monotônica da fonte oficial. Menor que a já aplicada: 409 e o documento permanece."))] = None,
+) -> DocumentAccepted | JSONResponse:
     """Exclusão lógica imediata (sai da busca na hora); os fragmentos são removidos pelo worker."""
     doc, base = service.get_visible_document(session, scope, document_id)
     if not service.can_write(scope, base):
         raise HTTPException(status_code=403, detail="Sem permissão de escrita nesta base.")
+    session.refresh(doc, with_for_update=True)
+    if source_version is not None and doc.source_version is not None and source_version < doc.source_version:
+        session.rollback()
+        return _stale(doc.source_version)
     job = None
     if doc.deleted_at is None:
         doc.deleted_at = datetime.now().astimezone()
         doc.status = "deleted"
+        if source_version is not None:
+            doc.source_version = source_version
         session.flush()
         job = service.enqueue(session, "purge", doc, None, scope.principal.client_name, get_settings().job_max_attempts)
         service.audit(session, scope.principal.client_name, "document.delete", "knowledge_document", doc.id,
-                      scope.application, scope.tenant_id, request_id_var.get(), job_id=job.id)
+                      scope.application, scope.tenant_id, request_id_var.get(), job_id=job.id,
+                      source_version=source_version)
         session.commit()
     return DocumentAccepted(document=_doc_out(session, doc, base), job=_job_out(job) if job else None,
                             deduplicated=False)
