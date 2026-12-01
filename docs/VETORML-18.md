@@ -1,14 +1,20 @@
 # VETORML-18 — Atendimento comercial, contexto e atribuição
 
-O `executed.md` anterior registrava a VETORML-17. O `correio.md` local passou para a VETORML-18 e tem SHA-256 `56c1610017335c2e962d86505db8a007db27a8a7826b474365ca6ccfc4235fbb`. A versão de `correio.md` no HEAD da infraestrutura ainda tem o título VETORML-10.
+O adendo do `correio.md` define o escopo vigente. A resposta comercial autônoma a e-mails recebidos saiu do escopo. O atendimento automático do WhatsApp permanece sujeito às flags e políticas comerciais.
 
-## 1. Atendimento comercial por e-mail
+## 1. Sugestões comerciais por e-mail
 
-**Implementado e testado com SMTP simulado.** A ingestão IMAP alimenta a classificação já usada pela Central. O job consulta o motor comercial existente, que usa dados oficiais do produto e conhecimento do tenant. A política exige intenção autorizada, confiança alta, automação liberada no servidor e no tenant, contato identificado, caixa de entrada sem operador e SMTP habilitado e validado. As respostas seguem na mesma conversa, com novo `Message-ID`, `In-Reply-To`, `References` e `Auto-Submitted: auto-replied`. A resposta herda produto, lista e execução de campanha quando registrados no original.
+**Implementado.** A ingestão IMAP mantém a identificação e a classificação de mensagens. O job consulta as fontes comerciais existentes e grava uma sugestão na Central para o vendedor enviar com um clique, editar ou descartar. Pedidos de atendimento humano são encaminhados à equipe. Mensagens automáticas, spam e descadastramentos ficam fora da geração de sugestões.
 
-A chave de idempotência é exclusiva por mensagem recebida. Os envios manuais e automáticos compartilham o lock da conversa. A oposição no CRM, a supressão da lista, mensagens automáticas e os limites do atendimento são verificados antes do envio. Uma falha ambígua fica registrada como `uncertain`, com encaminhamento para a equipe e bloqueio de reenvio da mesma resposta. SMTP aceito registra o aceite do servidor. Pedidos de atendimento humano aparecem em andamento para a equipe.
+A resposta SMTP exige um operador autenticado e preserva a conversa, com `Message-ID`, `In-Reply-To` e `References`. O lock da conversa e a chave de idempotência protegem o envio manual contra concorrência e duplicidade. O tratamento de registros históricos com resultado SMTP incerto continua disponível. Campanhas, follow-ups e sincronização IMAP mantêm seus fluxos.
 
-Arquivos principais no VetorLeads: `app/Jobs/SuggestConversationReply.php`, `app/Services/CommercialKnowledge/{CommercialAutoReply,CommercialResponder}.php`, `app/Services/TenantSmtp.php`, `app/Services/Mail/MailIngestor.php` e `tests/Feature/MailInboxTest.php`. Commit `7316faa`.
+Arquivos alterados no VetorLeads no commit `854fee0`
+
+- `app/Jobs/SuggestConversationReply.php` persiste a sugestão e encaminha o atendimento humano.
+- `app/Services/CommercialKnowledge/CommercialAutoReply.php` mantém a automação das conversas de WhatsApp e do widget.
+- `app/Services/Inbox/InboxThreadList.php` apresenta a sugestão de e-mail como atendimento humano.
+- `app/Services/TenantSmtp.php` exige o operador no envio da resposta.
+- `tests/Feature/MailInboxTest.php` verifica a exibição, as três ações, a ausência de envio na ingestão, o encadeamento SMTP e a idempotência.
 
 ## 2. Contexto comercial multicanal
 
@@ -26,16 +32,12 @@ Arquivos principais no VetorLeads: `app/Services/{CommercialAttribution,Commerci
 
 ## 4. Homologação automatizada
 
-As duas variantes em `tests/Feature/CommercialKnowledgeTest.php` completaram a jornada com prospect, vínculo ao CRM, abordagem, resposta recebida, classificação, preço oficial, resposta comercial, qualificação, negociação, proposta, venda, atribuição e feedback. A variante de e-mail usou uma campanha autorizada e SMTP simulado. A de WhatsApp usou os endpoints WAHA simulados e o webhook assinado. A conversão do prospect para lead ocorreu no início das duas variantes, pois essas abordagens usam o lead como destino. Os cenários de falha do VetorML e do WAHA foram cobertos separadamente pelos testes existentes. Os testes de e-mail verificaram falha SMTP, resultado incerto, mensagem automática, descadastramento, atendimento humano, lock concorrente, duplicidade e isolamento.
+As duas variantes em `tests/Feature/CommercialKnowledgeTest.php` cobrem prospect, vínculo ao CRM, abordagem, resposta recebida, classificação, preço oficial, resposta comercial, qualificação, negociação, proposta, venda, atribuição e feedback. No e-mail, uma campanha autorizada abre a conversa e o operador envia a sugestão pela Central. No WhatsApp, o webhook assinado aciona a resposta automática via WAHA simulado. Os indicadores registram participação humana no e-mail e automática no WhatsApp. A conversão de prospect para lead ocorre no início das duas variantes porque as abordagens usam o lead como destino.
 
-- Jornadas integradas de e-mail e WhatsApp: 2 testes, 37 asserções.
-- VetorML: 192 testes em PostgreSQL com pgvector descartável, incluindo reversão e reaplicação de migrations.
-- Frontend: build Vite e checagem TypeScript concluídos.
-- VetorLeads na árvore de trabalho existente: 1.860 testes passaram, com 18.012 asserções. Um teste optativo de integração externa ficou fora desta rodada.
-- VetorLeads em cópia isolada do commit `7316faa`: 87 testes de e-mail, conhecimento, automação, ciclo comercial e relatórios passaram, com 783 asserções.
+Na árvore de trabalho existente, a suíte do VetorLeads teve 1.860 testes aprovados, 18.083 asserções e um teste optativo ignorado. Na revisão isolada `854fee0`, 61 testes passaram com 607 asserções. O build Vite e a checagem TypeScript passaram. Os testes de e-mail cobrem falha SMTP, mensagem automática, descadastramento, pedido de atendimento humano, lock concorrente, duplicidade e isolamento. Os cenários de falha do VetorML e do WAHA são cobertos pelos testes do VetorLeads. Na rodada anterior, 192 testes do VetorML passaram em PostgreSQL com pgvector descartável, incluindo reversão e reaplicação de migrations. O adendo não alterou o código ou as migrations do VetorML.
 
 ## Publicação e homologação real
 
 A publicação aguarda autorização expressa do administrador. Os commits são locais. Nenhuma mensagem real foi enviada. As configurações e as bases de produção ficaram sem alterações. Imagens definitivas, backup operacional, publicação, smoke tests e a prévia e eventual correção da mensagem #19 no tenant 1 continuam vinculados à janela de publicação. A validação de entrega em caixas reais ou dispositivos exige autorização específica para mensagens reais.
 
-Em uma publicação autorizada, a API do VetorML precisa aceitar `commercial_won` antes da troca dos workers do VetorLeads. O rollback pode restaurar as imagens anteriores e conservar a migration aditiva de feedback. O procedimento da VETORML-17 documenta backup, restauração ensaiada e prévia do comando `mail-inbox:reprocess-correlation 1 19`. Aplicar a correção somente se essa prévia confirmar o prospect #182 no tenant 1. [Procedimento de publicação da VETORML-17](VETORML-17.md)
+A revisão do VetorLeads para publicação é `854fee0`, e a API do VetorML inclui o contrato de feedback do commit `3203222`. O adendo não acrescenta migrations. Em uma publicação autorizada, a API do VetorML precisa aceitar `commercial_won` antes da troca dos workers do VetorLeads. O rollback pode restaurar as imagens anteriores e conservar a migration aditiva de feedback. Manter as flags de resposta comercial automática desligadas nos serviços de produção e preservar a configuração vigente de Shadow Mode. O procedimento da VETORML-17 documenta backup, restauração ensaiada e prévia do comando `mail-inbox:reprocess-correlation 1 19`. Aplicar a correção somente se essa prévia confirmar o prospect #182 no tenant 1. Depois de aplicar, conferir o assunto decodificado na Central, o vínculo com o prospect e a ausência de uma conversão em lead causada pelo reprocessamento. [Procedimento de publicação da VETORML-17](VETORML-17.md)
