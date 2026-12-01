@@ -239,3 +239,14 @@ Imagens candidatas (já construídas, nenhuma em uso): `vetorml-api:0.13.0-24c30
 - **Conjuntos do VetorOS e do VetorSales** são pequenos (24); antes de ligar o assistente nessas aplicações, criar
   calibração e avaliação final próprias como no VetorLeads.
 - O ponteiro dos submódulos VetorOS e VetorSales na raiz já estava à frente do último commit da raiz antes desta etapa.
+
+## 12. Errata (VETORML-14, 01/12/2026): estado real da produção
+
+Conferido nos containers em 01/12/2026, depois das ativações autorizadas do mesmo dia:
+
+- **Perfil de busca:** a expansão de consulta, a correção ortográfica e o peso de título 0,02 estão **ligados** no
+  VetorML (`.env`). Isso vale apesar do top-1 de 74,1%, abaixo do critério de 80%. O trecho "o perfil seguro
+  publicado continua" descreve o momento do deploy, não o estado atual. Reversão: `.env.bak-pre-query-expansion`.
+- **Assistentes do VetorOS e do VetorSales:** **ligados** para todos os tenants, com sincronização ativa nas bases
+  5 e 6. O item "continuam desligados" das pendências está superado. Reversão:
+  `docker-compose.override.yml.bak-20261201-assistant-os-sales`.
