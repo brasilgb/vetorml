@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     search_min_similarity: float = Field(default=0.86, ge=0, le=1)
     search_min_similarity_lexical: float = Field(default=0.83, ge=0, le=1)
     search_min_lexical_coverage: float = Field(default=0.34, ge=0, le=1)
+    # VETORML-10: perfil calibrado para o Manual do VetorLeads (docs/VETORML-10.md). Os padrões mantêm a regra
+    # anterior porque a calibração é específica do corpus (no corpus fictício dos testes ela abstém demais).
+    # Perfil do manual: MIN_SIMILARITY=0.865, MIN_LEXICAL_COVERAGE=0.67, MIN_MAIN_COVERAGE=0.34, IGNORE_GENERIC=true.
+    search_min_main_coverage: float = Field(default=0.0, ge=0, le=1)
+    search_ignore_generic_lexemes: bool = False
 
     # Classificação (VETORML-03). Limiares de decisão ficam na versão ativa do classificador (banco).
     classify_use_embeddings: bool = True

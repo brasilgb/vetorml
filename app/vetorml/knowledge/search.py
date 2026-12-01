@@ -115,7 +115,7 @@ ids AS (SELECT id FROM vec UNION SELECT id FROM txt)
 SELECT c.id, c.content, c.section, c.page, c.ordinal, c.document_id, d.title, d.external_id, d.source, d.source_uri,
        v.version, v.id AS version_id, b.id AS kb_id, b.slug AS kb_slug, b.scope AS kb_scope,
        1 - (c.embedding <=> q.v) AS similarity, txt.rank AS text_rank, vec.pos AS vec_pos, txt.pos AS txt_pos,
-       (SELECT count(*) FROM unnest(CAST(:lex AS text[])) l WHERE l = ANY(tsvector_to_array(c.tsv))) AS lex_hits
+       ARRAY(SELECT l FROM unnest(CAST(:lex AS text[])) l WHERE l = ANY(tsvector_to_array(c.tsv))) AS lex_matched
   FROM ids
   JOIN vetorml.knowledge_chunks c ON c.id = ids.id
   JOIN vetorml.knowledge_documents d ON d.id = c.document_id
@@ -129,6 +129,18 @@ SELECT c.id, c.content, c.section, c.page, c.ordinal, c.document_id, d.title, d.
 
 MIN_LEXEMES_FOR_LEXICAL_SUPPORT = 2
 
+# Termos que não discriminam o assunto: nome do produto, advérbios e verbos auxiliares, abreviações comuns. Sem
+# isso, "Como gerar folha de pagamento no VetorLeads?" ganhava cobertura pelo nome do produto (VETORML-09.2/10).
+# Mantido igual a "generic_lexemes" de eval/vetorleads-manual-benchmark.json.
+GENERIC_LEXEMES = frozenset({
+    "vetorleads", "vetorml", "onde", "faz", "fac", "pod", "poss", "qua", "ja", "sao", "nao", "tod", "vej", "ver",
+    "fic", "usar", "uso", "ter", "precis", "mostr", "cm", "d", "oq", "pro", "qto", "agor", "exist", "sistem",
+})
+
+
+def discriminative(lexemes: list[str]) -> list[str]:
+    return [x for x in lexemes if x not in GENERIC_LEXEMES]
+
 
 def lexical_support(lexemes: int, hits: int, settings: Settings) -> bool:
     """Apoio lexical ao atalho de similaridade intermediária (VETORML-09.2).
@@ -138,6 +150,21 @@ def lexical_support(lexemes: int, hits: int, settings: Settings) -> bool:
     """
     return (lexemes >= MIN_LEXEMES_FOR_LEXICAL_SUPPORT
             and hits / lexemes >= settings.search_min_lexical_coverage)
+
+
+def is_evidence(similarity: float, lexemes: int, hits: int, settings: Settings) -> bool:
+    """Regra de evidência do modo híbrido/vetorial (VETORML-10).
+
+    A similaridade do e5-small fica entre 0,84 e 0,89 tanto para perguntas do manual quanto para funcionalidades
+    inexistentes ou próximas ("controlar estoque no VetorLeads"); sozinha ela não separa os dois grupos. Por isso
+    o limiar principal também exige que parte dos termos discriminativos esteja no fragmento, e o atalho de
+    similaridade intermediária exige cobertura alta.
+    """
+    coverage = hits / lexemes if lexemes else 0.0
+    if similarity >= settings.search_min_similarity and (
+            settings.search_min_main_coverage == 0 or coverage >= settings.search_min_main_coverage):
+        return True
+    return similarity >= settings.search_min_similarity_lexical and lexical_support(lexemes, hits, settings)
 
 
 def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider, base_ids: list[int], query: str,
@@ -157,9 +184,11 @@ def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider
     }).all() if base_ids else []
     db_ms = (time.perf_counter() - t0) * 1000
 
+    useful = set(discriminative(lexemes) if settings.search_ignore_generic_lexemes else lexemes)
     hits: list[Hit] = []
     for r in rows:
-        coverage = (r.lex_hits / len(lexemes)) if lexemes else 0.0
+        lex_hits = sum(1 for x in r.lex_matched if x in useful)
+        coverage = (lex_hits / len(useful)) if useful else 0.0
         h = Hit(r.id, r.content, r.section, r.page, r.ordinal, r.document_id, r.title, r.external_id, r.source,
                 r.source_uri, r.version, r.version_id, r.kb_id, r.kb_slug, r.kb_scope, round(float(r.similarity), 4),
                 round(float(r.text_rank), 4) if r.text_rank is not None else None, round(coverage, 3),
@@ -169,9 +198,7 @@ def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider
         if mode == "text":
             h.evidence = h.text_position is not None and coverage >= settings.search_min_lexical_coverage
         else:
-            h.evidence = h.vector_similarity >= settings.search_min_similarity or (
-                h.vector_similarity >= settings.search_min_similarity_lexical
-                and lexical_support(len(lexemes), r.lex_hits, settings))
+            h.evidence = is_evidence(h.vector_similarity, len(useful), lex_hits, settings)
         hits.append(h)
 
     if mode == "vector":

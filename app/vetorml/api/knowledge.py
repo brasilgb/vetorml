@@ -160,7 +160,9 @@ class ResultOut(BaseModel):
     score: float = Field(description="Relevância combinada (RRF). Serve para ordenar, não é probabilidade.")
     vector_similarity: float = Field(description="Similaridade de cosseno com a pergunta (-1 a 1). Não é probabilidade.")
     text_rank: float | None
-    lexical_coverage: float = Field(description="Fração dos termos da pergunta presentes no fragmento.")
+    lexical_coverage: float = Field(
+        description="Fração dos termos da pergunta presentes no fragmento (sem os termos genéricos quando "
+                    "VETORML_SEARCH_IGNORE_GENERIC_LEXEMES=true).")
     evidence: bool
 
 
