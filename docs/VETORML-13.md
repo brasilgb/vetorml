@@ -4,7 +4,7 @@
 A produção continua com VetorML `0.11.0-53bce2e` (revisão 0007, perfil calibrado), VetorLeads `main-156cdf0`, VetorOS
 `main-494134ad` e VetorSales `infra-abrasil-vetorsales:latest` (`401c1e6`). O piloto Shadow não foi alterado (25%, 60/h).
 
-Commits locais: __COMMITS__.
+Commits locais: VetorML `24c306c` (código, testes, datasets, scripts) e este registro; VetorLeads `c38b55d`; VetorOS `971a61f8`; VetorSales `248d3d4`.
 
 ## 1. Auditoria inicial
 
@@ -163,7 +163,14 @@ ficam nas aplicações (`SELECT helpful, count(*) FROM help_assistant_answers GR
 
 | Suíte | Resultado |
 |---|---|
-__TESTS__
+| VetorML completa (`scripts/test.sh`, pgvector real e descartável) | **191 passed** (9 novos em `test_query_understanding.py`) |
+| VetorOS completa (SQLite em memória, imagem de produção) | **953 passed**, 2 skipped (um é a integração real, que roda por script) |
+| VetorSales completa (MySQL 8.4 descartável) | **539 passed**, 1 skipped, 2 failed **não relacionados**: foto de perfil (GD da imagem sem JPEG, conhecido) e `MobileAppApiTest` (pedido criado "1 dia atrás" cai em novembro quando a suíte roda em 01/12; depende da data) |
+| VetorLeads completa (`vetorleads-test:php-gd`) | **1828 passed**, 1 skipped; a única falha (contagem fixa de 23 tópicos em `HelpCenterTest`) foi corrigida para 31 e reexecutada: 19 passed |
+| Novos nas aplicações | VetorOS e VetorSales: 7 de sincronização + 6 do assistente cada; VetorLeads: integridade dos links de ação |
+| Pint, tsc, ESLint, Prettier | Sem erros nos arquivos alterados |
+| Integração real VetorOS → VetorML | 1 passed (29 asserções) |
+| Integração real VetorSales (MySQL) → VetorML | 1 passed (29 asserções) |
 
 **Integração real com MySQL e PostgreSQL descartáveis** (`scripts/platform-sync-it.sh`, perfil de busca publicado): importação
 inicial; remoção do tópico órfão modelo a modelo; reimportação idempotente (nenhum evento novo); edição (só o tópico editado
@@ -175,10 +182,10 @@ ativo por tópico, 0 fragmentos fora da versão atual, 0 `external_id` duplicado
 
 ## 9. Publicação (requer autorização) e reversão
 
-Imagens candidatas (já construídas, nenhuma em uso): __IMAGES__.
+Imagens candidatas (já construídas, nenhuma em uso): `vetorml-api:0.13.0-24c306c`, `vetorleads:main-c38b55d`, `vetoros:main-971a61f8` e `vetorsales:main-248d3d4` (geradas com `git archive` do commit, sem sobrescrever tags em uso).
 
 1. **VetorML** (sem migração; comportamento da busca inalterado com a expansão desligada):
-   - `scripts/backup.sh`; copiar `.env` para `.env.bak-pre-vetorml13`; `VETORML_TAG=__VML_TAG__`;
+   - `scripts/backup.sh`; copiar `.env` para `.env.bak-pre-vetorml13`; `VETORML_TAG=0.13.0-24c306c`;
      `docker compose --env-file .env up -d --no-deps api worker`.
    - Aplicações e bases: `cli add-application vetoros --name VetorOS`, `cli add-application vetorsales --name VetorSales`,
      `cli create-base vetoros-manual --name "Manual VetorOS" --scope application --application vetoros` (idem `vetorsales`),
@@ -187,14 +194,14 @@ Imagens candidatas (já construídas, nenhuma em uso): __IMAGES__.
      --permission knowledge:write --permission knowledge:read` e `cli create-client <app>-assistant-read --application <app>
      --tenant platform --permission knowledge:search`. Tokens em `volumes/vetorml-knowledge-<app>/{sync,assistant}.token`,
      0440 `root:www-data`, montados só leitura em `/run/vetorml-knowledge` nos três serviços da aplicação.
-2. **VetorOS** (`main-__OS_SHA__`) e **VetorSales** (`__SALES_SHA__`): backup do MySQL; tag de rollback; build de app, worker e
+2. **VetorOS** (`vetoros:main-971a61f8`) e **VetorSales** (`vetorsales:main-248d3d4`; fixar no override para os três serviços, como VetorLeads e VetorOS): backup do MySQL; tag de rollback; build de app, worker e
    scheduler; `php artisan migrate --force` (3 tabelas novas, nada alterado); no override: `VETORML_KNOWLEDGE_SYNC_ENABLED:
    "true"`, `VETORML_KNOWLEDGE_URL: http://vetorml-api:8000`, `VETORML_KNOWLEDGE_TOKEN_FILE:
    /run/vetorml-knowledge/sync.token`, `VETORML_KNOWLEDGE_BASE_ID: "<id>"`; `up -d --no-deps` nos três serviços. Depois
    `php artisan vetorml:knowledge-sync --full --dry-run` e `--full`. **O assistente continua desligado**; para um piloto:
    `VETORML_ASSISTANT_ENABLED: "true"`, `VETORML_ASSISTANT_TOKEN_FILE: /run/vetorml-knowledge/assistant.token`,
    `VETORML_ASSISTANT_TENANTS: "<ids>"`.
-3. **VetorLeads** (`main-__LEADS_SHA__`, sem migração): build, `up -d --no-deps`, importar o manual 1.5 em Administração →
+3. **VetorLeads** (`vetorleads:main-c38b55d`, sem migração): build, `up -d --no-deps`, importar o manual 1.5 em Administração →
    Manual de ajuda e rodar `php artisan vetorml:knowledge-sync --full` (envia os 8 tópicos novos e atualiza as palavras-chave
    dos existentes por deduplicação).
 4. **Validação:** `cli knowledge-stats`; `php artisan vetorml:knowledge-sync` (estado) em cada aplicação.
@@ -204,7 +211,7 @@ Imagens candidatas (já construídas, nenhuma em uso): __IMAGES__.
 **Reversão:**
 
 - Imediata: `VETORML_KNOWLEDGE_SYNC_ENABLED=false` (e assistente `false`) e `up -d --no-deps` nos três serviços.
-- Código: voltar a tag anterior (VetorOS `main-494134ad`, VetorSales `:rollback-401c1e6`, VetorLeads `main-156cdf0`,
+- Código: voltar a tag anterior (VetorOS `main-494134ad`, VetorSales `infra-abrasil-vetorsales{,-worker,-scheduler}:latest` (marcar `:rollback-401c1e6` antes), VetorLeads `main-156cdf0`,
   VetorML `0.11.0-53bce2e` via `.env.bak-pre-vetorml13`); `migrate:rollback --step=1` remove só as 3 tabelas novas
   (no VetorLeads não há migração).
 - VetorML: `cli revoke-base <id> --application <app> --tenant platform`, `cli disable-client <app>-manual-sync` e
