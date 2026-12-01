@@ -210,6 +210,8 @@ def store_upload(session: Session, base: KnowledgeBase, up: Upload, actor: str, 
         if latest is not None and latest.checksum == checksum and latest.status != "failed":
             if up.source_version is not None and (doc.source_version or 0) < up.source_version:
                 doc.source_version = up.source_version  # avança a versão sem reprocessar nada
+            if up.metadata and doc.metadata_ != up.metadata:
+                doc.metadata_ = up.metadata  # VETORML-13: palavras-chave novas valem sem reprocessar
             return UploadResult(doc, latest, None, deduplicated=True, created=False)
     if last_source is not None and up.source_version == last_source:
         # Mesma versão de origem com conteúdo diferente: conflito, nunca sobrescreve.

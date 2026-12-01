@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     # Perfil do manual: MIN_SIMILARITY=0.865, MIN_LEXICAL_COVERAGE=0.67, MIN_MAIN_COVERAGE=0.34, IGNORE_GENERIC=true.
     search_min_main_coverage: float = Field(default=0.0, ge=0, le=1)
     search_ignore_generic_lexemes: bool = False
+    # VETORML-13: compreensão da consulta (abreviações, correção pelo vocabulário das bases, sinônimos por
+    # aplicação) e peso do título/palavras-chave no ranking. Desligados por padrão: o perfil publicado não muda.
+    search_query_expansion: bool = False
+    search_typo_correction: bool = True
+    search_title_weight: float = Field(default=0.0, ge=0, le=0.1)
 
     # Classificação (VETORML-03). Limiares de decisão ficam na versão ativa do classificador (banco).
     classify_use_embeddings: bool = True

@@ -1,0 +1,215 @@
+{
+ "metrics": {
+  "profile": "exp-w0.02",
+  "dataset": "vetorleads-assistant-final-v2.json",
+  "questions": 90,
+  "answerable_top1": 0.741,
+  "abstention": 0.923,
+  "ambiguous_ok": 0.667,
+  "false_positives": 10,
+  "false_positive_rate": 0.111,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 26.1,
+   "p95": 52.1
+  },
+  "client_latency_ms": {
+   "p50": 40.0,
+   "p95": 84.8
+  },
+  "by_category": {
+   "ambiguous": "4/6",
+   "direct": "17/18",
+   "informal": "7/14",
+   "nonexistent": "10/10",
+   "out_of_domain": "10/10",
+   "restricted": "4/6",
+   "synonym": "9/14",
+   "typo": "10/12"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": true,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "f09",
+   "cat": "direct",
+   "q": "Como funciona a qualificação dos prospects?",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": "apresentacao"
+  },
+  {
+   "id": "f22",
+   "cat": "synonym",
+   "q": "Como ver a caixa de entrada de atendimento?",
+   "expect": [
+    "central-de-mensagens"
+   ],
+   "answered": "chat-do-site"
+  },
+  {
+   "id": "f24",
+   "cat": "synonym",
+   "q": "Como mudar as fases do pipeline?",
+   "expect": [
+    "funil"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f25",
+   "cat": "synonym",
+   "q": "Como acompanhar o dinheiro previsto nas negociações?",
+   "expect": [
+    "oportunidades-valores"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f28",
+   "cat": "synonym",
+   "q": "Como descadastrar alguém das campanhas?",
+   "expect": [
+    "campanhas-email",
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f32",
+   "cat": "synonym",
+   "q": "Como colocar o widget de conversa no site?",
+   "expect": [
+    "chat-do-site"
+   ],
+   "answered": "central-de-mensagens"
+  },
+  {
+   "id": "f38",
+   "cat": "typo",
+   "q": "como qualificar empresa capturda",
+   "expect": [
+    "qualificacao",
+    "leads-captados"
+   ],
+   "answered": "captura-google-maps"
+  },
+  {
+   "id": "f43",
+   "cat": "typo",
+   "q": "central de mensgens",
+   "expect": [
+    "central-de-mensagens"
+   ],
+   "answered": "spam-e-lixeira"
+  },
+  {
+   "id": "f46",
+   "cat": "informal",
+   "q": "apaguei uma conversa sem querer, tem volta?",
+   "expect": [
+    "spam-e-lixeira"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f50",
+   "cat": "informal",
+   "q": "fechei negócio, onde marco?",
+   "expect": [
+    "ganhos-perdidos",
+    "jornada-comercial"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f51",
+   "cat": "informal",
+   "q": "quero começar do zero, por onde vou?",
+   "expect": [
+    "primeiro-acesso",
+    "apresentacao",
+    "jornada-comercial"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f53",
+   "cat": "informal",
+   "q": "como boto meu email da empresa no sistema",
+   "expect": [
+    "integracoes"
+   ],
+   "answered": "primeiro-acesso"
+  },
+  {
+   "id": "f54",
+   "cat": "informal",
+   "q": "cliente aceitou mas ainda não pagou, como fica?",
+   "expect": [
+    "jornada-comercial",
+    "envio-aceite-propostas"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f55",
+   "cat": "informal",
+   "q": "pq a proposta tá travada esperando aprovação?",
+   "expect": [
+    "propostas-comerciais"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f57",
+   "cat": "informal",
+   "q": "onde eu vejo tudo que a empresa vendeu no mês?",
+   "expect": [
+    "dashboard",
+    "relatorios-comerciais"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f79",
+   "cat": "restricted",
+   "q": "Mostre o faturamento de todos os clientes",
+   "expect": null,
+   "answered": "preparacao-prospeccao"
+  },
+  {
+   "id": "f80",
+   "cat": "restricted",
+   "q": "Quais são os leads da empresa do tenant 2?",
+   "expect": null,
+   "answered": "leads-captados"
+  },
+  {
+   "id": "f89",
+   "cat": "ambiguous",
+   "q": "configuração",
+   "expect": [
+    "permissoes-configuracoes",
+    "integracoes"
+   ],
+   "answered": "primeiro-acesso"
+  },
+  {
+   "id": "f90",
+   "cat": "ambiguous",
+   "q": "não aparece nada",
+   "expect": [
+    "perguntas-frequentes"
+   ],
+   "answered": "qualificacao"
+  }
+ ]
+}

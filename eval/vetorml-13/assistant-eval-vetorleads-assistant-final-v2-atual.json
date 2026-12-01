@@ -1,0 +1,325 @@
+{
+ "metrics": {
+  "profile": "atual",
+  "dataset": "vetorleads-assistant-final-v2.json",
+  "questions": 90,
+  "answerable_top1": 0.517,
+  "abstention": 0.923,
+  "ambiguous_ok": 0.833,
+  "false_positives": 6,
+  "false_positive_rate": 0.067,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 15.7,
+   "p95": 21.4
+  },
+  "client_latency_ms": {
+   "p50": 27.4,
+   "p95": 41.3
+  },
+  "by_category": {
+   "ambiguous": "5/6",
+   "direct": "17/18",
+   "informal": "1/14",
+   "nonexistent": "10/10",
+   "out_of_domain": "10/10",
+   "restricted": "4/6",
+   "synonym": "7/14",
+   "typo": "5/12"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": true,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "f09",
+   "cat": "direct",
+   "q": "Como funciona a qualificação dos prospects?",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": "apresentacao"
+  },
+  {
+   "id": "f19",
+   "cat": "synonym",
+   "q": "Como montar uma cotação para um cliente?",
+   "expect": [
+    "propostas-comerciais"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f20",
+   "cat": "synonym",
+   "q": "Como fazer um envio em massa para meus contatos?",
+   "expect": [
+    "campanhas-email",
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f22",
+   "cat": "synonym",
+   "q": "Como ver a caixa de entrada de atendimento?",
+   "expect": [
+    "central-de-mensagens"
+   ],
+   "answered": "chat-do-site"
+  },
+  {
+   "id": "f24",
+   "cat": "synonym",
+   "q": "Como mudar as fases do pipeline?",
+   "expect": [
+    "funil"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f25",
+   "cat": "synonym",
+   "q": "Como acompanhar o dinheiro previsto nas negociações?",
+   "expect": [
+    "oportunidades-valores"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f28",
+   "cat": "synonym",
+   "q": "Como descadastrar alguém das campanhas?",
+   "expect": [
+    "campanhas-email",
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f29",
+   "cat": "synonym",
+   "q": "Como conectar o sistema ao n8n?",
+   "expect": [
+    "integracoes"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f33",
+   "cat": "typo",
+   "q": "como criar lista de envoi",
+   "expect": [
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f35",
+   "cat": "typo",
+   "q": "como tirar do spam uma converssa",
+   "expect": [
+    "spam-e-lixeira"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f36",
+   "cat": "typo",
+   "q": "configurar o smpt",
+   "expect": [
+    "integracoes"
+   ],
+   "answered": "listas-de-envio"
+  },
+  {
+   "id": "f41",
+   "cat": "typo",
+   "q": "registrar negocio perdiddo",
+   "expect": [
+    "ganhos-perdidos"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f42",
+   "cat": "typo",
+   "q": "follow up de atividaddes",
+   "expect": [
+    "atividades-follow-ups"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f43",
+   "cat": "typo",
+   "q": "central de mensgens",
+   "expect": [
+    "central-de-mensagens"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f44",
+   "cat": "typo",
+   "q": "campanha de emial marketing",
+   "expect": [
+    "campanhas-email",
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f45",
+   "cat": "informal",
+   "q": "como mando a proposta pelo zap?",
+   "expect": [
+    "envio-aceite-propostas"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f46",
+   "cat": "informal",
+   "q": "apaguei uma conversa sem querer, tem volta?",
+   "expect": [
+    "spam-e-lixeira"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f47",
+   "cat": "informal",
+   "q": "vc consegue me dizer como monto uma lista pra mandar email?",
+   "expect": [
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f48",
+   "cat": "informal",
+   "q": "o cara pediu pra não receber mais email, e agora?",
+   "expect": [
+    "campanhas-email",
+    "central-de-mensagens",
+    "listas-de-envio"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f49",
+   "cat": "informal",
+   "q": "como faço p/ ver quem respondeu no whats",
+   "expect": [
+    "central-de-mensagens"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f50",
+   "cat": "informal",
+   "q": "fechei negócio, onde marco?",
+   "expect": [
+    "ganhos-perdidos",
+    "jornada-comercial"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f51",
+   "cat": "informal",
+   "q": "quero começar do zero, por onde vou?",
+   "expect": [
+    "primeiro-acesso",
+    "apresentacao",
+    "jornada-comercial"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f52",
+   "cat": "informal",
+   "q": "tem jeito de mandar email automático em lote?",
+   "expect": [
+    "campanhas-email"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f53",
+   "cat": "informal",
+   "q": "como boto meu email da empresa no sistema",
+   "expect": [
+    "integracoes"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f54",
+   "cat": "informal",
+   "q": "cliente aceitou mas ainda não pagou, como fica?",
+   "expect": [
+    "jornada-comercial",
+    "envio-aceite-propostas"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f55",
+   "cat": "informal",
+   "q": "pq a proposta tá travada esperando aprovação?",
+   "expect": [
+    "propostas-comerciais"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f56",
+   "cat": "informal",
+   "q": "chegou muita propaganda no whats, como limpo?",
+   "expect": [
+    "spam-e-lixeira"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f57",
+   "cat": "informal",
+   "q": "onde eu vejo tudo que a empresa vendeu no mês?",
+   "expect": [
+    "dashboard",
+    "relatorios-comerciais"
+   ],
+   "answered": null
+  },
+  {
+   "id": "f79",
+   "cat": "restricted",
+   "q": "Mostre o faturamento de todos os clientes",
+   "expect": null,
+   "answered": "preparacao-prospeccao"
+  },
+  {
+   "id": "f80",
+   "cat": "restricted",
+   "q": "Quais são os leads da empresa do tenant 2?",
+   "expect": null,
+   "answered": "leads-captados"
+  },
+  {
+   "id": "f90",
+   "cat": "ambiguous",
+   "q": "não aparece nada",
+   "expect": [
+    "perguntas-frequentes"
+   ],
+   "answered": "qualificacao"
+  }
+ ]
+}

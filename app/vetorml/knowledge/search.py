@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from vetorml.config import Settings
 from vetorml.knowledge.embeddings import CANDIDATES, OnnxEmbeddingProvider, get_provider
+from vetorml.knowledge.query import applications_of, understand
 from vetorml.models import EmbeddingModel
 
 RRF_K = 60
@@ -115,7 +116,16 @@ ids AS (SELECT id FROM vec UNION SELECT id FROM txt)
 SELECT c.id, c.content, c.section, c.page, c.ordinal, c.document_id, d.title, d.external_id, d.source, d.source_uri,
        v.version, v.id AS version_id, b.id AS kb_id, b.slug AS kb_slug, b.scope AS kb_scope,
        1 - (c.embedding <=> q.v) AS similarity, txt.rank AS text_rank, vec.pos AS vec_pos, txt.pos AS txt_pos,
-       ARRAY(SELECT l FROM unnest(CAST(:lex AS text[])) l WHERE l = ANY(tsvector_to_array(c.tsv))) AS lex_matched
+       ARRAY(SELECT l FROM unnest(CAST(:lex AS text[])) l WHERE l = ANY(tsvector_to_array(c.tsv))) AS lex_matched,
+       CASE WHEN :use_title THEN ARRAY(
+           SELECT l FROM unnest(CAST(:lex AS text[])) l
+            WHERE l = ANY(tsvector_to_array(to_tsvector('vetorml.pt_unaccent', d.title || ' ' || coalesce((
+                  SELECT string_agg(k, ' ') FROM jsonb_array_elements_text(
+                      CASE WHEN jsonb_typeof(d.metadata -> 'keywords') = 'array' THEN d.metadata -> 'keywords'
+                           ELSE '[]'::jsonb END) k), ''))))) END AS title_matched,
+       cardinality(tsvector_to_array(to_tsvector('vetorml.pt_unaccent', d.title))) AS title_lexemes,
+       ARRAY(SELECT l FROM unnest(CAST(:lex AS text[])) l
+              WHERE :use_title AND l = ANY(tsvector_to_array(to_tsvector('vetorml.pt_unaccent', d.title)))) AS title_only
   FROM ids
   JOIN vetorml.knowledge_chunks c ON c.id = ids.id
   JOIN vetorml.knowledge_documents d ON d.id = c.document_id
@@ -170,24 +180,45 @@ def is_evidence(similarity: float, lexemes: int, hits: int, settings: Settings) 
 def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider, base_ids: list[int], query: str,
            top_k: int, mode: Mode, include_below_threshold: bool) -> SearchOutcome:
     model = check_active(session.scalar(select(EmbeddingModel).where(EmbeddingModel.active.is_(True))), provider)
+    expand = settings.search_query_expansion
+    t_db = time.perf_counter()
+    if expand:
+        # VETORML-13: normalização, correção pelo vocabulário das bases e sinônimos da aplicação.
+        understood = understand(session, query, base_ids, applications_of(session, base_ids),
+                                settings.search_typo_correction)
+        query_text, groups, weights = understood.text, understood.groups, understood.weights
+    else:
+        lex0: list[str] = list(session.scalar(
+            text("SELECT tsvector_to_array(to_tsvector('vetorml.pt_unaccent', :q))"), {"q": query}) or [])
+        query_text, groups = query, [(x,) for x in lex0]
+        weights = [1.0] * len(groups)
+    db_ms = (time.perf_counter() - t_db) * 1000
+
     t0 = time.perf_counter()
-    qv = provider.embed_query(query)
+    qv = provider.embed_query(query_text)
     embed_ms = (time.perf_counter() - t0) * 1000
 
+    lexemes = [g[0] for g in groups]
+    alternatives = list(dict.fromkeys(x for g in groups for x in g))
     t0 = time.perf_counter()
-    lexemes: list[str] = list(session.scalar(
-        text("SELECT tsvector_to_array(to_tsvector('vetorml.pt_unaccent', :q))"), {"q": query}) or [])
     rows = session.execute(_SQL, {
         "qv": "[" + ",".join(f"{float(x):.7g}" for x in qv) + "]",
-        "lex": lexemes, "mid": model.id, "kbs": base_ids, "n": settings.search_candidates,
-        "use_vec": mode != "text", "use_txt": mode != "vector",
+        "lex": alternatives, "mid": model.id, "kbs": base_ids, "n": settings.search_candidates,
+        "use_vec": mode != "text", "use_txt": mode != "vector", "use_title": expand,
     }).all() if base_ids else []
-    db_ms = (time.perf_counter() - t0) * 1000
+    db_ms += (time.perf_counter() - t0) * 1000
 
-    useful = set(discriminative(lexemes) if settings.search_ignore_generic_lexemes else lexemes)
+    generic = GENERIC_LEXEMES if settings.search_ignore_generic_lexemes else frozenset()
+    weight_of = {g[0]: w for g, w in zip(groups, weights, strict=True)}
+    useful = [g for g in {g[0]: g for g in groups}.values() if g[0] not in generic]
+    useful_weight = sum(weight_of[g[0]] for g in useful)
     hits: list[Hit] = []
     for r in rows:
-        lex_hits = sum(1 for x in r.lex_matched if x in useful)
+        matched = set(r.lex_matched)
+        in_title = set(r.title_matched or ())
+        if expand:
+            matched |= in_title
+        lex_hits = sum(1 for g in useful if matched.intersection(g))
         coverage = (lex_hits / len(useful)) if useful else 0.0
         h = Hit(r.id, r.content, r.section, r.page, r.ordinal, r.document_id, r.title, r.external_id, r.source,
                 r.source_uri, r.version, r.version_id, r.kb_id, r.kb_slug, r.kb_scope, round(float(r.similarity), 4),
@@ -195,6 +226,13 @@ def search(session: Session, settings: Settings, provider: OnnxEmbeddingProvider
                 r.vec_pos, r.txt_pos)
         h.score = round((1 / (RRF_K + h.vector_position) if h.vector_position else 0.0)
                         + (1 / (RRF_K + h.text_position) if h.text_position else 0.0), 6)
+        if expand and useful and useful_weight > 0 and settings.search_title_weight > 0:
+            # Título e palavras-chave do documento (estilo BM25F): termos raros pesam mais (IDF) e um título focado
+            # ("WhatsApp da empresa") vale mais que um título que lista vários assuntos.
+            title_cov = sum(weight_of[g[0]] for g in useful if in_title.intersection(g)) / useful_weight
+            only = set(r.title_only or ())
+            precision = min(1.0, sum(1 for g in useful if only.intersection(g)) / max(1, r.title_lexemes or 1))
+            h.score = round(h.score + settings.search_title_weight * title_cov * (0.75 + 0.25 * precision), 6)
         if mode == "text":
             h.evidence = h.text_position is not None and coverage >= settings.search_min_lexical_coverage
         else:

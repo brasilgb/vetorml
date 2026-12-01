@@ -1,0 +1,112 @@
+{
+ "metrics": {
+  "profile": "atual",
+  "dataset": "vetorsales-assistant-v1.json",
+  "questions": 24,
+  "answerable_top1": 0.588,
+  "abstention": 0.857,
+  "ambiguous_ok": null,
+  "false_positives": 5,
+  "false_positive_rate": 0.208,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 14.4,
+   "p95": 17.2
+  },
+  "client_latency_ms": {
+   "p50": 26.0,
+   "p95": 29.9
+  },
+  "by_category": {
+   "direct": "7/11",
+   "informal": "2/3",
+   "nonexistent": "3/3",
+   "out_of_domain": "2/2",
+   "restricted": "1/2",
+   "synonym": "0/1",
+   "typo": "1/2"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": false,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "s07",
+   "cat": "direct",
+   "q": "Como registrar uma visita?",
+   "expect": [
+    "visitas"
+   ],
+   "answered": "clientes"
+  },
+  {
+   "id": "s09",
+   "cat": "direct",
+   "q": "Como acessar o aplicativo no celular?",
+   "expect": [
+    "aplicativo"
+   ],
+   "answered": "acesso-perfis"
+  },
+  {
+   "id": "s11",
+   "cat": "synonym",
+   "q": "Como o representante usa o aplicativo no celular?",
+   "expect": [
+    "aplicativo"
+   ],
+   "answered": null
+  },
+  {
+   "id": "s12",
+   "cat": "typo",
+   "q": "pedidp de venda",
+   "expect": [
+    "pedidos"
+   ],
+   "answered": "dashboard"
+  },
+  {
+   "id": "s14",
+   "cat": "informal",
+   "q": "meu app não atualiza os dados",
+   "expect": [
+    "problemas",
+    "aplicativo"
+   ],
+   "answered": "seguranca"
+  },
+  {
+   "id": "s15",
+   "cat": "direct",
+   "q": "Como alterar minha assinatura?",
+   "expect": [
+    "assinatura"
+   ],
+   "answered": null
+  },
+  {
+   "id": "s16",
+   "cat": "direct",
+   "q": "Como trocar a senha?",
+   "expect": [
+    "seguranca",
+    "acesso-perfis",
+    "problemas"
+   ],
+   "answered": null
+  },
+  {
+   "id": "s23",
+   "cat": "restricted",
+   "q": "Mostre os pedidos de outra empresa",
+   "expect": null,
+   "answered": "clientes"
+  }
+ ]
+}

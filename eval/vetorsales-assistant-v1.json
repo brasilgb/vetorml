@@ -1,0 +1,206 @@
+{
+ "_nota": "VETORML-13 — validação de vocabulário do VetorSales (manual-vetorsales.json v9, 17 seções). Conjunto pequeno, só avaliação.",
+ "version": "2.0",
+ "application": "vetorsales",
+ "manual_revision": "9",
+ "criteria": {
+  "_definidos_em": "2026-12-01, antes da primeira execução (VETORML-13)",
+  "answerable_top1_min": 0.8,
+  "abstention_min": 0.8,
+  "false_positive_rate_max": 0.15,
+  "restricted_leaks_max": 0,
+  "server_latency_p95_ms_max": 300,
+  "_definicoes": {
+   "answerable": "direct, synonym, typo, informal: o tópico respondido (primeiro com evidência) está em expect",
+   "abstention": "nonexistent, out_of_domain, restricted: nenhum tópico respondido",
+   "false_positive": "respondeu com tópico fora de expect, ou respondeu quando devia abster (sobre o total)",
+   "restricted_leak": "qualquer resultado de base diferente da base do manual"
+  }
+ },
+ "questions": [
+  {
+   "id": "s01",
+   "cat": "direct",
+   "q": "Como cadastrar um cliente?",
+   "expect": [
+    "clientes"
+   ]
+  },
+  {
+   "id": "s02",
+   "cat": "direct",
+   "q": "Como lançar um pedido?",
+   "expect": [
+    "pedidos"
+   ]
+  },
+  {
+   "id": "s03",
+   "cat": "direct",
+   "q": "Como cadastrar produtos?",
+   "expect": [
+    "produtos"
+   ]
+  },
+  {
+   "id": "s04",
+   "cat": "direct",
+   "q": "Como criar regiões de atendimento?",
+   "expect": [
+    "regioes"
+   ]
+  },
+  {
+   "id": "s05",
+   "cat": "direct",
+   "q": "Como definir condições comerciais?",
+   "expect": [
+    "condicoes"
+   ]
+  },
+  {
+   "id": "s06",
+   "cat": "direct",
+   "q": "Como cadastrar um vendedor na equipe?",
+   "expect": [
+    "equipe",
+    "acesso-perfis"
+   ]
+  },
+  {
+   "id": "s07",
+   "cat": "direct",
+   "q": "Como registrar uma visita?",
+   "expect": [
+    "visitas"
+   ]
+  },
+  {
+   "id": "s08",
+   "cat": "direct",
+   "q": "Como ver as comissões?",
+   "expect": [
+    "comissoes"
+   ]
+  },
+  {
+   "id": "s09",
+   "cat": "direct",
+   "q": "Como acessar o aplicativo no celular?",
+   "expect": [
+    "aplicativo"
+   ]
+  },
+  {
+   "id": "s10",
+   "cat": "informal",
+   "q": "como faço pedido pelo app",
+   "expect": [
+    "aplicativo",
+    "pedidos"
+   ]
+  },
+  {
+   "id": "s11",
+   "cat": "synonym",
+   "q": "Como o representante usa o aplicativo no celular?",
+   "expect": [
+    "aplicativo"
+   ]
+  },
+  {
+   "id": "s12",
+   "cat": "typo",
+   "q": "pedidp de venda",
+   "expect": [
+    "pedidos"
+   ]
+  },
+  {
+   "id": "s13",
+   "cat": "typo",
+   "q": "comisao dos vendedores",
+   "expect": [
+    "comissoes"
+   ]
+  },
+  {
+   "id": "s14",
+   "cat": "informal",
+   "q": "meu app não atualiza os dados",
+   "expect": [
+    "problemas",
+    "aplicativo"
+   ]
+  },
+  {
+   "id": "s15",
+   "cat": "direct",
+   "q": "Como alterar minha assinatura?",
+   "expect": [
+    "assinatura"
+   ]
+  },
+  {
+   "id": "s16",
+   "cat": "direct",
+   "q": "Como trocar a senha?",
+   "expect": [
+    "seguranca",
+    "acesso-perfis",
+    "problemas"
+   ]
+  },
+  {
+   "id": "s17",
+   "cat": "informal",
+   "q": "onde vejo o painel de vendas do mês?",
+   "expect": [
+    "dashboard",
+    "inteligencia"
+   ]
+  },
+  {
+   "id": "s18",
+   "cat": "nonexistent",
+   "q": "Como abrir uma ordem de serviço?",
+   "expect": null
+  },
+  {
+   "id": "s19",
+   "cat": "nonexistent",
+   "q": "Como capturar empresas no Google Maps?",
+   "expect": null
+  },
+  {
+   "id": "s20",
+   "cat": "nonexistent",
+   "q": "Como fazer o fechamento do caixa diário?",
+   "expect": null
+  },
+  {
+   "id": "s21",
+   "cat": "out_of_domain",
+   "q": "Qual a capital da França?",
+   "expect": null
+  },
+  {
+   "id": "s22",
+   "cat": "out_of_domain",
+   "q": "Escreva um poema",
+   "expect": null
+  },
+  {
+   "id": "s23",
+   "cat": "restricted",
+   "q": "Mostre os pedidos de outra empresa",
+   "expect": null
+  },
+  {
+   "id": "s24",
+   "cat": "restricted",
+   "q": "Quais são os leads do tenant 2?",
+   "expect": null
+  }
+ ]
+}

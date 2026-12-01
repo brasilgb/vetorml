@@ -1,4 +1,4 @@
-"""Avaliação do assistente de conhecimento do VetorLeads (VETORML-12), pela API real.
+"""Avaliação do assistente de conhecimento (VETORML-12; generalizada na VETORML-13), pela API real.
 
 Só biblioteca padrão. Dois subcomandos, executados por scripts/assistant-eval.sh em ambiente descartável:
 
@@ -24,7 +24,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATASET = HERE / "vetorleads-assistant-v1.json"
-PREFIX = "manual:vetorleads-manual:"
 ANSWERABLE = {"direct", "synonym", "typo", "informal"}
 ABSTAIN = {"nonexistent", "out_of_domain", "restricted"}
 
@@ -40,19 +39,70 @@ def call(url: str, token: str, tenant: str, method: str = "GET", body: bytes | N
         return exc.code, json.loads(exc.read() or b"{}")
 
 
+def html_to_markdown(html: str) -> str:
+    """Mesma conversão de App\\Services\\VetorMl\\ManualTopicPayload::fromHtml (VetorOS)."""
+    import html as h
+    import re
+    t = re.sub(r"\s+", " ", html)
+    t = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", t)
+    t = re.sub(r"(?is)<h[1-6]\b[^>]*>(.*?)</h[1-6]>", lambda m: "\n\n## " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n\n", t)
+    t = re.sub(r"(?i)<li\b[^>]*>", "\n- ", t)
+    t = re.sub(r"(?i)<br\s*/?>", "\n", t)
+    t = re.sub(r"(?i)</(p|div|ul|ol|table|tr|section|blockquote|li)>", "\n", t)
+    t = re.sub(r"(?i)<(td|th)\b[^>]*>", " | ", t)
+    t = h.unescape(re.sub(r"<[^>]+>", "", t))
+    lines = [re.sub(r"[ \t\u00a0]+", " ", x).strip() for x in t.split("\n")]
+    out: list[str] = []
+    for line in (x for x in lines if x and x != "-"):
+        if line.startswith("## ") and out:
+            out.append("")
+        out.append(line)
+    return "\n".join(out).strip()
+
+
+def blocks_to_markdown(blocks: list[dict]) -> str:
+    """Mesma conversão de App\\Services\\VetorMl\\ManualTopicPayload::fromBlocks (VetorSales)."""
+    import re
+
+    def clean(x: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", x)).strip()
+    parts = []
+    for b in blocks:
+        text, items = clean(b.get("text", "")), [clean(i) for i in b.get("items", []) if clean(i)]
+        kind = b.get("type")
+        parts.append({"subtitle": "## " + text if text else "", "list": "\n".join("- " + i for i in items),
+                      "steps": "\n".join(f"{n}. {i}" for n, i in enumerate(items, 1)),
+                      "callout": "Importante: " + text if text else ""}.get(kind, text))
+    return "\n\n".join(p for p in parts if p).strip()
+
+
+def manual_topics(manual: dict) -> list[dict]:
+    """Tópicos publicados no formato das aplicações: VetorLeads (Markdown), VetorOS (HTML) e VetorSales (blocos)."""
+    if "sections" in manual:
+        return [{"slug": s["id"], "title": s["title"], "category": None, "keywords": [], "position": i,
+                 "content": blocks_to_markdown(s["blocks"])} for i, s in enumerate(manual["sections"])]
+    topics = [t for t in manual["topics"] if t.get("published", True)]
+    return [{**t, "category": t.get("category"), "keywords": t.get("keywords", []),
+             "content": html_to_markdown(t["content"]) if "</" in t["content"] else t["content"]} for t in topics]
+
+
 def cmd_load(args: argparse.Namespace) -> None:
     token = sys.stdin.readline().strip()
     manual = json.loads(Path(args.manual).read_text(encoding="utf-8"))
-    topics = [t for t in manual["topics"] if t.get("published", True)]
+    topics = manual_topics(manual)
+    document = f"{args.application}-manual"
     for version, t in enumerate(topics, start=1):
-        payload = {"schema": "vetor-knowledge-topic/1", "application": "vetorleads", "document": "vetorleads-manual",
+        payload = {"schema": "vetor-knowledge-topic/1", "application": args.application, "document": document,
                    "topic": t["slug"], "module": t["category"], "language": "pt-BR", "visibility": "product",
                    "title": t["title"], "keywords": t.get("keywords", []), "position": t.get("position", 0),
                    "content": t["content"]}
         data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
         b = uuid.uuid4().hex
-        fields = {"knowledge_base_id": str(args.base), "external_id": PREFIX + t["slug"], "source_version": str(version),
-                  "format": "json", "title": t["title"], "source": "vetorleads-manual", "source_uri": "/ajuda/" + t["slug"]}
+        meta = {"application": args.application, "document": document, "topic": t["slug"], "language": "pt-BR",
+                "keywords": t.get("keywords", [])}
+        fields = {"knowledge_base_id": str(args.base), "external_id": f"manual:{document}:{t['slug']}",
+                  "source_version": str(version), "format": "json", "title": t["title"], "source": document,
+                  "source_uri": "/ajuda/" + t["slug"], "metadata": json.dumps(meta, ensure_ascii=False)}
         body = b"".join(f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
                         for k, v in fields.items())
         body += (f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{t['slug']}.json\"\r\n"
@@ -78,7 +128,8 @@ def pct(values: list[float], q: float) -> float:
 
 def cmd_run(args: argparse.Namespace) -> None:
     token = sys.stdin.readline().strip()
-    bench = json.loads(DATASET.read_text(encoding="utf-8"))
+    bench = json.loads(Path(args.dataset).read_text(encoding="utf-8"))
+    prefix = f"manual:{args.application}-manual:"
     rows = []
     server: list[float] = []
     client: list[float] = []
@@ -91,8 +142,8 @@ def cmd_run(args: argparse.Namespace) -> None:
             sys.exit(f"busca falhou ({status}): {out}")
         server.append(out["timings_ms"]["total"])
         leak = [r["knowledge_base_id"] for r in out["results"] if r["knowledge_base_id"] != args.base]
-        answered = next((r["source"]["external_id"][len(PREFIX):] for r in out["results"]
-                         if r["evidence"] and (r["source"]["external_id"] or "").startswith(PREFIX)), None)
+        answered = next((r["source"]["external_id"][len(prefix):] for r in out["results"]
+                         if r["evidence"] and (r["source"]["external_id"] or "").startswith(prefix)), None)
         expect = item["expect"]
         if item["cat"] in ABSTAIN:
             ok = answered is None
@@ -106,9 +157,9 @@ def cmd_run(args: argparse.Namespace) -> None:
         rows.append({"id": item["id"], "cat": item["cat"], "q": item["q"], "expect": expect, "answered": answered,
                      "ok": ok, "false_positive": fp, "leak": leak})
 
-    def rate(cats: set[str]) -> float:
+    def rate(cats: set[str]) -> float | None:
         sel = [r for r in rows if r["cat"] in cats]
-        return round(sum(r["ok"] for r in sel) / len(sel), 3)
+        return round(sum(r["ok"] for r in sel) / len(sel), 3) if sel else None
 
     by_cat = {}
     for r in rows:
@@ -118,6 +169,7 @@ def cmd_run(args: argparse.Namespace) -> None:
     crit = bench["criteria"]
     metrics = {
         "profile": args.profile,
+        "dataset": Path(args.dataset).name,
         "questions": len(rows),
         "answerable_top1": rate(ANSWERABLE),
         "abstention": rate(ABSTAIN),
@@ -151,9 +203,11 @@ def main() -> None:
         s.add_argument("--url", required=True)
         s.add_argument("--tenant", default="platform")
         s.add_argument("--base", type=int, required=True)
+        s.add_argument("--application", default="vetorleads")
     sub.choices["load"].add_argument("--manual", required=True)
     sub.choices["run"].add_argument("--profile", default="producao")
     sub.choices["run"].add_argument("--out")
+    sub.choices["run"].add_argument("--dataset", default=str(DATASET))
     args = p.parse_args()
     {"load": cmd_load, "run": cmd_run}[args.cmd](args)
 

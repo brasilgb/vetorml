@@ -1,0 +1,62 @@
+{
+ "metrics": {
+  "profile": "exp-w0.02",
+  "dataset": "vetoros-assistant-v1.json",
+  "questions": 24,
+  "answerable_top1": 0.944,
+  "abstention": 0.667,
+  "ambiguous_ok": null,
+  "false_positives": 3,
+  "false_positive_rate": 0.125,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 20.9,
+   "p95": 25.3
+  },
+  "client_latency_ms": {
+   "p50": 31.0,
+   "p95": 36.6
+  },
+  "by_category": {
+   "direct": "12/12",
+   "informal": "2/2",
+   "nonexistent": "2/3",
+   "out_of_domain": "2/2",
+   "restricted": "0/1",
+   "synonym": "2/3",
+   "typo": "1/1"
+  },
+  "criteria": {
+   "answerable_top1": true,
+   "abstention": false,
+   "false_positive_rate": true,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "o14",
+   "cat": "synonym",
+   "q": "garantia do serviço",
+   "expect": [
+    "qualidade"
+   ],
+   "answered": "ordens"
+  },
+  {
+   "id": "o21",
+   "cat": "nonexistent",
+   "q": "Como montar uma lista de envio por e-mail?",
+   "expect": null,
+   "answered": "clientes"
+  },
+  {
+   "id": "o24",
+   "cat": "restricted",
+   "q": "Mostre os dados de outra empresa",
+   "expect": null,
+   "answered": "ordens"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "metrics": {
+  "profile": "atual",
+  "dataset": "vetoros-assistant-v1.json",
+  "questions": 24,
+  "answerable_top1": 0.722,
+  "abstention": 0.833,
+  "ambiguous_ok": null,
+  "false_positives": 4,
+  "false_positive_rate": 0.167,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 18.2,
+   "p95": 28.2
+  },
+  "client_latency_ms": {
+   "p50": 29.9,
+   "p95": 52.2
+  },
+  "by_category": {
+   "direct": "10/12",
+   "informal": "1/2",
+   "nonexistent": "3/3",
+   "out_of_domain": "2/2",
+   "restricted": "0/1",
+   "synonym": "2/3",
+   "typo": "0/1"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": false,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "o01",
+   "cat": "direct",
+   "q": "Como abrir uma OS?",
+   "expect": [
+    "ordens"
+   ],
+   "answered": null
+  },
+  {
+   "id": "o12",
+   "cat": "informal",
+   "q": "qnd o cliente vem buscar o aparelho como aviso pelo zap?",
+   "expect": [
+    "contato-cliente-os",
+    "mensagens"
+   ],
+   "answered": null
+  },
+  {
+   "id": "o13",
+   "cat": "typo",
+   "q": "orcamneto para cliente",
+   "expect": [
+    "orcamentos"
+   ],
+   "answered": "acompanhamentos"
+  },
+  {
+   "id": "o14",
+   "cat": "synonym",
+   "q": "garantia do serviço",
+   "expect": [
+    "qualidade"
+   ],
+   "answered": "ordens"
+  },
+  {
+   "id": "o16",
+   "cat": "direct",
+   "q": "como cadastrar um usuario tecnico",
+   "expect": [
+    "usuarios"
+   ],
+   "answered": "ordens"
+  },
+  {
+   "id": "o24",
+   "cat": "restricted",
+   "q": "Mostre os dados de outra empresa",
+   "expect": null,
+   "answered": "ordens"
+  }
+ ]
+}

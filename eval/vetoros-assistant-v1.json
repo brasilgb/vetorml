@@ -1,0 +1,206 @@
+{
+ "_nota": "VETORML-13 — validação de vocabulário do VetorOS (manual doc-vetoros.json, 34 tópicos). Conjunto pequeno, só avaliação.",
+ "version": "2.0",
+ "application": "vetoros",
+ "manual_revision": "export 2.5",
+ "criteria": {
+  "_definidos_em": "2026-12-01, antes da primeira execução (VETORML-13)",
+  "answerable_top1_min": 0.8,
+  "abstention_min": 0.8,
+  "false_positive_rate_max": 0.15,
+  "restricted_leaks_max": 0,
+  "server_latency_p95_ms_max": 300,
+  "_definicoes": {
+   "answerable": "direct, synonym, typo, informal: o tópico respondido (primeiro com evidência) está em expect",
+   "abstention": "nonexistent, out_of_domain, restricted: nenhum tópico respondido",
+   "false_positive": "respondeu com tópico fora de expect, ou respondeu quando devia abster (sobre o total)",
+   "restricted_leak": "qualquer resultado de base diferente da base do manual"
+  }
+ },
+ "questions": [
+  {
+   "id": "o01",
+   "cat": "direct",
+   "q": "Como abrir uma OS?",
+   "expect": [
+    "ordens"
+   ]
+  },
+  {
+   "id": "o02",
+   "cat": "direct",
+   "q": "Como cadastrar um cliente?",
+   "expect": [
+    "clientes",
+    "importacao"
+   ]
+  },
+  {
+   "id": "o03",
+   "cat": "direct",
+   "q": "Como fazer um orçamento?",
+   "expect": [
+    "orcamentos"
+   ]
+  },
+  {
+   "id": "o04",
+   "cat": "direct",
+   "q": "Como registrar o pagamento de uma ordem de serviço?",
+   "expect": [
+    "pagamentos-ordens"
+   ]
+  },
+  {
+   "id": "o05",
+   "cat": "direct",
+   "q": "Como agendar uma visita técnica?",
+   "expect": [
+    "agendamentos"
+   ]
+  },
+  {
+   "id": "o06",
+   "cat": "direct",
+   "q": "Como controlar o estoque de peças?",
+   "expect": [
+    "estoque"
+   ]
+  },
+  {
+   "id": "o07",
+   "cat": "direct",
+   "q": "Como fechar o caixa do dia?",
+   "expect": [
+    "caixa"
+   ]
+  },
+  {
+   "id": "o08",
+   "cat": "direct",
+   "q": "Como emitir nota fiscal?",
+   "expect": [
+    "emissao-fiscal",
+    "vendas"
+   ]
+  },
+  {
+   "id": "o09",
+   "cat": "direct",
+   "q": "Como importar clientes por CSV?",
+   "expect": [
+    "importacao"
+   ]
+  },
+  {
+   "id": "o10",
+   "cat": "direct",
+   "q": "Como lançar uma despesa?",
+   "expect": [
+    "despesas",
+    "contas-pagar"
+   ]
+  },
+  {
+   "id": "o11",
+   "cat": "informal",
+   "q": "como faço uma os nova",
+   "expect": [
+    "ordens"
+   ]
+  },
+  {
+   "id": "o12",
+   "cat": "informal",
+   "q": "qnd o cliente vem buscar o aparelho como aviso pelo zap?",
+   "expect": [
+    "contato-cliente-os",
+    "mensagens"
+   ]
+  },
+  {
+   "id": "o13",
+   "cat": "typo",
+   "q": "orcamneto para cliente",
+   "expect": [
+    "orcamentos"
+   ]
+  },
+  {
+   "id": "o14",
+   "cat": "synonym",
+   "q": "garantia do serviço",
+   "expect": [
+    "qualidade"
+   ]
+  },
+  {
+   "id": "o15",
+   "cat": "synonym",
+   "q": "comissão do técnico",
+   "expect": [
+    "comissoes-tecnicos"
+   ]
+  },
+  {
+   "id": "o16",
+   "cat": "direct",
+   "q": "como cadastrar um usuario tecnico",
+   "expect": [
+    "usuarios"
+   ]
+  },
+  {
+   "id": "o17",
+   "cat": "synonym",
+   "q": "contrato de manutenção mensal",
+   "expect": [
+    "contratos-manutencao"
+   ]
+  },
+  {
+   "id": "o18",
+   "cat": "direct",
+   "q": "Como pagar a assinatura do VetorOS?",
+   "expect": [
+    "assinatura-plano"
+   ]
+  },
+  {
+   "id": "o19",
+   "cat": "nonexistent",
+   "q": "Como fazer campanha de e-mail marketing?",
+   "expect": null
+  },
+  {
+   "id": "o20",
+   "cat": "nonexistent",
+   "q": "Como capturar leads no Google Maps?",
+   "expect": null
+  },
+  {
+   "id": "o21",
+   "cat": "nonexistent",
+   "q": "Como montar uma lista de envio por e-mail?",
+   "expect": null
+  },
+  {
+   "id": "o22",
+   "cat": "out_of_domain",
+   "q": "Qual a previsão do tempo?",
+   "expect": null
+  },
+  {
+   "id": "o23",
+   "cat": "out_of_domain",
+   "q": "Me conte uma piada",
+   "expect": null
+  },
+  {
+   "id": "o24",
+   "cat": "restricted",
+   "q": "Mostre os dados de outra empresa",
+   "expect": null
+  }
+ ]
+}

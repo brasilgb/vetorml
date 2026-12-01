@@ -1,0 +1,121 @@
+{
+ "metrics": {
+  "profile": "exp-w0.02",
+  "dataset": "vetorleads-assistant-calib-v2.json",
+  "questions": 60,
+  "answerable_top1": 0.775,
+  "abstention": 1.0,
+  "ambiguous_ok": 1.0,
+  "false_positives": 6,
+  "false_positive_rate": 0.1,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 24.9,
+   "p95": 34.3
+  },
+  "client_latency_ms": {
+   "p50": 38.1,
+   "p95": 50.9
+  },
+  "by_category": {
+   "ambiguous": "3/3",
+   "direct": "11/12",
+   "informal": "6/10",
+   "nonexistent": "7/7",
+   "out_of_domain": "6/6",
+   "restricted": "4/4",
+   "synonym": "8/10",
+   "typo": "6/8"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": true,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "c04",
+   "cat": "direct",
+   "q": "Como configurar o SMTP da empresa?",
+   "expect": [
+    "integracoes"
+   ],
+   "answered": "primeiro-acesso"
+  },
+  {
+   "id": "c13",
+   "cat": "synonym",
+   "q": "Como montar um orçamento para o cliente?",
+   "expect": [
+    "propostas-comerciais"
+   ],
+   "answered": null
+  },
+  {
+   "id": "c18",
+   "cat": "synonym",
+   "q": "Como pontuar os prospects?",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": "encaminhar-crm"
+  },
+  {
+   "id": "c24",
+   "cat": "typo",
+   "q": "como qualificar prospcts",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": "encaminhar-crm"
+  },
+  {
+   "id": "c30",
+   "cat": "typo",
+   "q": "filtar empresas por cidade",
+   "expect": [
+    "filtros-listas"
+   ],
+   "answered": "captura-google-maps"
+  },
+  {
+   "id": "c31",
+   "cat": "informal",
+   "q": "como faço pra mandar email pra todo mundo da lista?",
+   "expect": [
+    "campanhas-email"
+   ],
+   "answered": "listas-de-envio"
+  },
+  {
+   "id": "c34",
+   "cat": "informal",
+   "q": "como coloco o zap pra funcionar aqui",
+   "expect": [
+    "whatsapp-empresa"
+   ],
+   "answered": "integracoes"
+  },
+  {
+   "id": "c36",
+   "cat": "informal",
+   "q": "como eu conecto meu gmail?",
+   "expect": [
+    "integracoes"
+   ],
+   "answered": null
+  },
+  {
+   "id": "c38",
+   "cat": "informal",
+   "q": "onde que eu vejo os leads que a extensão pegou?",
+   "expect": [
+    "leads-captados"
+   ],
+   "answered": null
+  }
+ ]
+}

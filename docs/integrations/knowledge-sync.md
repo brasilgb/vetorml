@@ -1,4 +1,4 @@
-# Contrato de sincronização de conhecimento (VETORML-11)
+# Contrato de sincronização de conhecimento (VETORML-11, atualizado na VETORML-13)
 
 Contrato para qualquer aplicação da ABrasilSistemas (VetorLeads hoje; VetorOS, VetorSales, VetorSmart, VetorFlex,
 VetorChat depois) publicar no VetorML o conhecimento que mantém no próprio banco. A aplicação continua sendo a
@@ -93,19 +93,54 @@ Implementação de referência: VetorLeads `App\Services\HelpAssistant\Knowledge
 `App\Services\VetorMl\KnowledgeAccess` e `php artisan vetorml:knowledge-grants [--dry-run]`.
 Avaliação: `scripts/assistant-eval.sh` com `eval/vetorleads-assistant-v1.json`.
 
-## Adesão das demais aplicações (auditoria de 01/12/2026)
+## Adesão das aplicações (VETORML-13, 01/12/2026)
 
-| Aplicação | Manual | Importação | Pronto para aderir? |
+| Aplicação | Manual | Base no VetorML | Situação |
 |---|---|---|---|
-| VetorOS | `public/documentation/doc-vetoros.json`, 34 tópicos com `content` HTML, gerado de `doc-vetoros.html` (`vetoros:export-manual`) | Admin `/admin/help-topics` | Sim, com ajustes |
-| VetorSales | `public/documentation/manual-vetorsales.json`, 17 seções em blocos (`paragraph`, `subtitle`, `list`, `steps`, `callout`) | Admin | Sim, com ajustes |
-| VetorSmart | Não tem manual nem Central de Ajuda | — | Não: falta documentação |
-| VetorFlex | Não tem manual nem Central de Ajuda | — | Não: falta documentação |
-| ABrasilSistemas | Não tem manual de produto (só auditoria SEO) | — | Não |
-| VetorChat | Sem repositório próprio nesta VPS (só o widget embutido nos sites) | — | Não |
+| VetorLeads | `docs/manual/vetorleads-manual.json` (Markdown, 31 tópicos na revisão 1.5) | `vetorleads-manual` (id 4) | Em produção: sincronização e assistente |
+| VetorOS | `public/documentation/doc-vetoros.json` (HTML, 34 tópicos) | `vetoros-manual` (a criar no deploy) | Implementado, **desligado por flag** |
+| VetorSales | `public/documentation/manual-vetorsales.json` (blocos, 17 seções) | `vetorsales-manual` (a criar no deploy) | Implementado, **desligado por flag** |
+| VetorSmart, VetorFlex, ABrasilSistemas | Sem manual nem Central de Ajuda | — | Não aderir até haver documentação |
+| VetorChat | Sem repositório próprio nesta VPS | — | Não aderir |
 
-**Ajustes antes de aderir:**
+**Regras da adesão (VetorOS e VetorSales):**
 
-- **Exclusão em massa.** Os importadores do VetorOS e do VetorSales removem tópicos com `HelpTopic::whereNotIn(...)->delete()`. Essa chamada não dispara eventos de modelo, então uma outbox baseada em `saved/deleted` perderia as exclusões. Gravar o evento de exclusão de cada slug removido, na mesma transação, ou excluir modelo a modelo.
-- **Formato.** O VetorSales precisa converter os blocos para o payload `vetor-knowledge-topic/1`: Markdown com `## subtítulo`, listas e passos numerados. O VetorOS envia HTML, que o extrator já aceita, mas sem as seções `Passo a passo` a resposta extrativa fica só com o resumo.
-- **Reaproveitamento.** Copiar o par outbox + `KnowledgeSync` e o `KnowledgeAssistant`, trocando só a aplicação, a base, o mapeamento de rotas e o formato do tópico. Um pacote Composer compartilhado só se justifica quando a segunda aplicação aderir.
+- **Exclusão modelo a modelo.** O importador remove os tópicos ausentes do JSON um a um, na mesma transação, e cada remoção
+  grava o evento de exclusão na outbox. `whereNotIn()->delete()` em massa não dispara eventos de modelo e não deve voltar.
+- **Idempotência local.** Um tópico salvo sem mudança real (ex.: o MySQL reordena as chaves de uma coluna JSON) não gera
+  evento: o hash do payload é comparado com o último evento do documento ou com o hash já sincronizado.
+- **Formato.** O conteúdo vai em Markdown (`vetor-knowledge-topic/1`): o HTML do VetorOS e os blocos do VetorSales são
+  convertidos por `App\Services\VetorMl\ManualTopicPayload`. `eval/assistant_eval.py` usa a mesma conversão (verificada
+  tópico a tópico).
+- **Reaproveitamento sem pacote.** `KnowledgeSync`, `KnowledgeAssistant`, o comando, o job, os modelos, a migração e o
+  componente `help-assistant.tsx` são **idênticos** nas duas aplicações; o que muda fica em `config/services.php`
+  (`application`, `document`) e em `ManualTopicPayload`. Cada aplicação builda a própria imagem a partir do próprio
+  diretório, então um pacote Composer compartilhado exigiria um repositório de pacotes; fica para quando houver uma
+  quarta adesão.
+- **Comando.** `php artisan vetorml:knowledge-sync [--publish|--full|--reconcile|--retry-failed] [--dry-run]`.
+  `--full --dry-run` mostra quantos tópicos seriam enviados e quais documentos sincronizados seriam excluídos, sem gravar.
+  `--full` também recupera um restore de backup (reenvia tudo; o VetorML deduplica por hash).
+- **Assistente.** `GET /app/ajuda/assistente/status`, `POST /app/ajuda/assistente`, `POST /app/ajuda/assistente/avaliacao`,
+  no grupo `app` (login, acesso do tenant e assinatura ativa). Flags `VETORML_ASSISTANT_ENABLED` e, para liberação gradual,
+  `VETORML_ASSISTANT_TENANTS`. A resposta vem da seção do tópico local onde a evidência foi encontrada.
+
+## Compreensão da consulta (VETORML-13)
+
+Desligada por padrão (`VETORML_SEARCH_QUERY_EXPANSION=false`); quando ligada, vale para todas as aplicações:
+
+- normalização do português informal ("vc", "pq", "zap", "msg", "p/", "OS" → ordem de serviço);
+- correção ortográfica **só para palavras que existem nas bases consultadas** (distância de edição 1, ou 2 a partir de
+  7 letras), sem dicionário externo;
+- sinônimos por aplicação (`vetorml.knowledge.query.SYNONYMS`): um grupo conta como um termo na cobertura lexical;
+- peso do título e das palavras-chave do documento (`metadata.keywords`), com IDF e normalização pelo tamanho do título
+  (`VETORML_SEARCH_TITLE_WEIGHT`).
+
+As aplicações enviam `keywords` em `metadata` (VETORML-13); o VetorML atualiza os metadados mesmo quando o conteúdo é
+deduplicado.
+
+## Indicadores centralizados (VETORML-13)
+
+`python -m vetorml.cli knowledge-stats [--application X] [--days 30] [--json]`: bases, concessões, tópicos ativos,
+excluídos e não indexados, última sincronização, versões aplicadas, maior `source_version`, trabalhos pendentes e com
+falha, buscas, respostas, abstenções e latência p50/p95. Nada de pergunta ou conteúdo. As avaliações útil/não útil ficam
+em cada aplicação (`help_assistant_answers`).

@@ -213,6 +213,56 @@ def cmd_queue_status(_: argparse.Namespace) -> None:
             print(f"{kind}\t{st}\t{n}")
 
 
+_STATS_SQL = text("""
+WITH b AS (
+    SELECT id FROM vetorml.knowledge_bases WHERE application_slug = :app AND active
+), d AS (
+    SELECT d.* FROM vetorml.knowledge_documents d JOIN b ON b.id = d.knowledge_base_id
+), j AS (
+    SELECT j.status FROM vetorml.knowledge_ingestion_jobs j JOIN b ON b.id = j.knowledge_base_id
+), l AS (
+    SELECT no_evidence, duration_ms FROM vetorml.knowledge_search_logs
+     WHERE application_slug = :app AND created_at >= now() - make_interval(days => :days)
+)
+SELECT (SELECT count(*) FROM b) AS bases,
+       (SELECT count(*) FROM vetorml.knowledge_base_grants g WHERE g.application_slug = :app) AS grants,
+       (SELECT count(*) FROM d WHERE deleted_at IS NULL AND status = 'ready') AS topics_active,
+       (SELECT count(*) FROM d WHERE deleted_at IS NULL AND status <> 'ready') AS topics_not_ready,
+       (SELECT count(*) FROM d WHERE deleted_at IS NOT NULL) AS topics_deleted,
+       (SELECT max(updated_at) FROM d) AS last_sync,
+       (SELECT coalesce(sum(latest_version), 0) FROM d) AS versions_applied,
+       (SELECT max(source_version) FROM d) AS max_source_version,
+       (SELECT count(*) FROM j WHERE status IN ('queued', 'running')) AS jobs_pending,
+       (SELECT count(*) FROM j WHERE status = 'failed') AS jobs_failed,
+       (SELECT count(*) FROM l) AS searches,
+       (SELECT count(*) FROM l WHERE NOT no_evidence) AS answered,
+       (SELECT count(*) FROM l WHERE no_evidence) AS abstained,
+       (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) FROM l) AS latency_p50,
+       (SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) FROM l) AS latency_p95
+""")
+
+
+def cmd_knowledge_stats(args: argparse.Namespace) -> None:
+    """Indicadores centralizados de conhecimento por aplicação (VETORML-13). Sem perguntas nem conteúdo."""
+    with _session() as s:
+        apps = [args.application] if args.application else list(s.scalars(select(Application.slug).order_by(Application.slug)))
+        out: dict[str, dict[str, object]] = {}
+        for app in apps:
+            row = s.execute(_STATS_SQL, {"app": app, "days": args.days}).mappings().one()
+            out[app] = {k: (v.isoformat() if isinstance(v, datetime) else round(v, 1) if isinstance(v, float) else v)
+                        for k, v in row.items()}
+    if args.json:
+        print(json.dumps({"days": args.days, "applications": out,
+                          "_nota": "Avaliações útil/não útil ficam na aplicação (help_assistant_answers). "
+                                   "Consumo de recursos: docker stats dos serviços api, worker e db."},
+                         ensure_ascii=False, indent=1))
+        return
+    cols = list(next(iter(out.values())).keys()) if out else []
+    print("aplicação\t" + "\t".join(cols))
+    for app, row in out.items():
+        print(app + "\t" + "\t".join("—" if row[c] is None else str(row[c]) for c in cols))
+
+
 # ---------------------------------------------------------------- classificação (VETORML-03)
 
 
@@ -454,6 +504,12 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_reindex_all)
 
     sub.add_parser("queue-status").set_defaults(func=cmd_queue_status)
+
+    p = sub.add_parser("knowledge-stats", help="Indicadores de conhecimento por aplicação (VETORML-13)")
+    p.add_argument("--application")
+    p.add_argument("--days", type=int, default=30)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_knowledge_stats)
 
     sub.add_parser("list-clients").set_defaults(func=cmd_list_clients)
 

@@ -1,0 +1,93 @@
+{
+ "metrics": {
+  "profile": "exp-w0.02",
+  "dataset": "vetorsales-assistant-v1.json",
+  "questions": 24,
+  "answerable_top1": 0.706,
+  "abstention": 0.857,
+  "ambiguous_ok": null,
+  "false_positives": 3,
+  "false_positive_rate": 0.125,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 16.6,
+   "p95": 22.0
+  },
+  "client_latency_ms": {
+   "p50": 25.9,
+   "p95": 32.3
+  },
+  "by_category": {
+   "direct": "8/11",
+   "informal": "3/3",
+   "nonexistent": "3/3",
+   "out_of_domain": "2/2",
+   "restricted": "1/2",
+   "synonym": "0/1",
+   "typo": "1/2"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": true,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "s09",
+   "cat": "direct",
+   "q": "Como acessar o aplicativo no celular?",
+   "expect": [
+    "aplicativo"
+   ],
+   "answered": "acesso-perfis"
+  },
+  {
+   "id": "s11",
+   "cat": "synonym",
+   "q": "Como o representante usa o aplicativo no celular?",
+   "expect": [
+    "aplicativo"
+   ],
+   "answered": null
+  },
+  {
+   "id": "s13",
+   "cat": "typo",
+   "q": "comisao dos vendedores",
+   "expect": [
+    "comissoes"
+   ],
+   "answered": "primeiros-passos"
+  },
+  {
+   "id": "s15",
+   "cat": "direct",
+   "q": "Como alterar minha assinatura?",
+   "expect": [
+    "assinatura"
+   ],
+   "answered": null
+  },
+  {
+   "id": "s16",
+   "cat": "direct",
+   "q": "Como trocar a senha?",
+   "expect": [
+    "seguranca",
+    "acesso-perfis",
+    "problemas"
+   ],
+   "answered": null
+  },
+  {
+   "id": "s23",
+   "cat": "restricted",
+   "q": "Mostre os pedidos de outra empresa",
+   "expect": null,
+   "answered": "clientes"
+  }
+ ]
+}

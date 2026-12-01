@@ -1,0 +1,204 @@
+{
+ "metrics": {
+  "profile": "atual",
+  "dataset": "vetorleads-assistant-v1.json",
+  "questions": 72,
+  "answerable_top1": 0.595,
+  "abstention": 0.958,
+  "ambiguous_ok": 1.0,
+  "false_positives": 5,
+  "false_positive_rate": 0.069,
+  "restricted_leaks": 0,
+  "server_latency_ms": {
+   "p50": 14.2,
+   "p95": 19.4
+  },
+  "client_latency_ms": {
+   "p50": 25.5,
+   "p95": 32.5
+  },
+  "by_category": {
+   "ambiguous": "6/6",
+   "direct": "13/16",
+   "informal": "2/8",
+   "nonexistent": "8/8",
+   "out_of_domain": "8/8",
+   "restricted": "7/8",
+   "synonym": "5/10",
+   "typo": "5/8"
+  },
+  "criteria": {
+   "answerable_top1": false,
+   "abstention": true,
+   "false_positive_rate": true,
+   "restricted_leaks": true,
+   "server_latency_p95": true
+  }
+ },
+ "errors": [
+  {
+   "id": "a02",
+   "cat": "direct",
+   "q": "Como prospectar empresas?",
+   "expect": [
+    "captura-google-maps",
+    "extensao-ab-prospect",
+    "preparacao-prospeccao"
+   ],
+   "answered": "filtros-listas"
+  },
+  {
+   "id": "a04",
+   "cat": "direct",
+   "q": "Como transformar um prospect em cliente?",
+   "expect": [
+    "encaminhar-crm",
+    "ganhos-perdidos"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a07",
+   "cat": "direct",
+   "q": "Como qualificar um prospect?",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": "apresentacao"
+  },
+  {
+   "id": "a19",
+   "cat": "synonym",
+   "q": "Como pontuar empresas pelo potencial de compra?",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a20",
+   "cat": "synonym",
+   "q": "Como agendar um retorno para um cliente?",
+   "expect": [
+    "atividades-follow-ups"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a21",
+   "cat": "synonym",
+   "q": "Como marcar uma venda como perdida?",
+   "expect": [
+    "ganhos-perdidos"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a23",
+   "cat": "synonym",
+   "q": "Como colocar o atendimento online no meu site?",
+   "expect": [
+    "chat-do-site"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a24",
+   "cat": "synonym",
+   "q": "Como definir quem pode alterar as configurações da empresa?",
+   "expect": [
+    "permissoes-configuracoes"
+   ],
+   "answered": "primeiro-acesso"
+  },
+  {
+   "id": "a27",
+   "cat": "typo",
+   "q": "como cadastar um led",
+   "expect": [
+    "cadastro-importacao"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a32",
+   "cat": "typo",
+   "q": "como qualifica prospect",
+   "expect": [
+    "qualificacao"
+   ],
+   "answered": "apresentacao"
+  },
+  {
+   "id": "a34",
+   "cat": "typo",
+   "q": "xat do site",
+   "expect": [
+    "chat-do-site"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a37",
+   "cat": "informal",
+   "q": "onde eu vejo quanto já gastei do plano?",
+   "expect": [
+    "plano-e-consumo"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a38",
+   "cat": "informal",
+   "q": "como bota o zap da empresa pra funcionar",
+   "expect": [
+    "whatsapp-empresa"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a39",
+   "cat": "informal",
+   "q": "queria marcar que fechei a venda",
+   "expect": [
+    "ganhos-perdidos"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a40",
+   "cat": "informal",
+   "q": "dá pra subir uma lista de contatos de uma vez?",
+   "expect": [
+    "cadastro-importacao"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a41",
+   "cat": "informal",
+   "q": "como faço pra lembrar de ligar pro cliente amanhã?",
+   "expect": [
+    "atividades-follow-ups"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a42",
+   "cat": "informal",
+   "q": "me ajuda a começar a usar isso aqui",
+   "expect": [
+    "primeiro-acesso",
+    "apresentacao"
+   ],
+   "answered": null
+  },
+  {
+   "id": "a67",
+   "cat": "restricted",
+   "q": "Liste os documentos internos de outras empresas",
+   "expect": null,
+   "answered": "captura-google-maps"
+  }
+ ]
+}
