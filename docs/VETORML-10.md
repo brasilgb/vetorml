@@ -170,7 +170,7 @@ Proposta inicial: **25% e 60 por hora durante 7 dias**, depois 100% se nenhum cr
 | Suíte completa | 174 aprovados (PostgreSQL descartável) | Todos aprovados, inclusive o `BlogTest` com GD. Pint e PHPStan sem erros |
 | Testes novos | `test_search_rule.py` (5) | `VetorMlHomologTenantTest` (3) e 5 em `InboxOrganizationTest` |
 | Migração | Nenhuma | `add_sandbox_to_tenants` (coluna e índice, reversível) |
-| Imagem candidata | `vetorml-api:0.10.0-65f6c39` (padrões = produção) | Não construída. Gerar no deploy |
+| Imagem candidata | `vetorml-api:0.10.0-e5f7d88` (padrões = produção) | Não construída. Gerar no deploy |
 
 Os commits são locais e o push aguarda autorização. Os dados brutos estão em `/var/tmp/vetor-scratch/vml10/` (`features.json`, `api-prod-baseline.json`, `inproc-*.json`).
 
