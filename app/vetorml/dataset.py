@@ -161,7 +161,7 @@ def build(session: Session, application: str, tenant: str, as_of: datetime, seed
         JOIN vetorml.classification_results c ON c.trace_id = d.classification_trace_id
             AND c.application_slug = d.application_slug AND c.tenant_id = d.tenant_id
         WHERE df.application_slug = :app AND df.tenant_id = :tenant AND df.signal IS NOT NULL
-          AND df.created_at <= :as_of
+          AND df.signal <> 'commercial_won' AND df.created_at <= :as_of
         ORDER BY df.trace_id, df.occurred_at, df.event_key
     """), scope).all()
     per_decision: dict[str, list] = {}

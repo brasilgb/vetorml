@@ -3427,7 +3427,8 @@
          "folder_spam",
          "folder_not_spam",
          "folder_deleted",
-         "folder_restored"
+         "folder_restored",
+         "commercial_won"
         ]
        },
        {

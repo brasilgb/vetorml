@@ -311,7 +311,7 @@ class Feedback(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     rating: Literal["helpful", "unhelpful", "incorrect", "escalation_needed"] | None = None
-    signal: Literal["folder_spam", "folder_not_spam", "folder_deleted", "folder_restored"] | None = None
+    signal: Literal["folder_spam", "folder_not_spam", "folder_deleted", "folder_restored", "commercial_won"] | None = None
     event_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9:_-]{16,128}$",
                                   description="Id estável do evento no consumidor; reenvios são idempotentes.")
     occurred_at: datetime | None = Field(default=None, description="Quando o sinal ocorreu no consumidor.")

@@ -207,3 +207,21 @@ def test_lexical_support_ignores_single_term_queries():
     assert lexical_support(2, 1, settings)
     assert not lexical_support(4, 1, settings)  # 0,25 < 0,34
     assert not lexical_support(0, 0, settings)
+
+
+def test_commercial_feedback_is_idempotent_and_stays_out_of_triage_dataset(client, token):
+    decision = evaluate(client, token, A, "Quero comprar", conversation("commercial"), "commercial-1")
+    trace = decision["trace_id"]
+    now = datetime.now(timezone.utc)
+    event = "won:" + "a" * 60
+
+    assert signal(client, token, A, trace, "commercial_won", event, now).status_code == 201
+    assert signal(client, token, A, trace, "commercial_won", event, now).status_code == 200
+    assert signal(client, token, B, trace, "commercial_won", event, now).status_code == 404
+    with Session(build_engine(migrator_settings())) as session:
+        rows = session.execute(text("""
+            SELECT signal FROM vetorml.decision_feedback WHERE trace_id = :trace
+        """), {"trace": trace}).all()
+        exported = dataset.build(session, "vetorleads", A, now + timedelta(minutes=1), "commercial")
+    assert rows == [("commercial_won",)]
+    assert all(row["decision_trace_id"] != trace for row in exported.signals)
